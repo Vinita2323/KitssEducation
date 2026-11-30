@@ -109,13 +109,25 @@ export const HeroBannerCarousel = () => {
 
               {/* Action Button & Subtle Desktop Navigation */}
               <div className="pt-1.5 flex items-center gap-2.5">
-                <a
-                  href={activeBanner.ctaLink}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#0A1D3F] text-xs sm:text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95 group cursor-pointer"
-                >
-                  <span>{activeBanner.ctaText}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#FF8A00] group-hover:translate-x-1 transition-transform" />
-                </a>
+                {activeBanner.link?.type === 'external' ? (
+                  <a
+                    href={activeBanner.ctaLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#0A1D3F] text-xs sm:text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95 group cursor-pointer"
+                  >
+                    <span>{activeBanner.ctaText}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#FF8A00] group-hover:translate-x-1 transition-transform" />
+                  </a>
+                ) : (
+                  <Link
+                    to={activeBanner.ctaLink || '/books'}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#0A1D3F] text-xs sm:text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95 group cursor-pointer"
+                  >
+                    <span>{activeBanner.ctaText}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#FF8A00] group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                )}
 
                 {/* Compact Desktop Arrows */}
                 <div className="hidden sm:flex items-center gap-1.5 ml-1">

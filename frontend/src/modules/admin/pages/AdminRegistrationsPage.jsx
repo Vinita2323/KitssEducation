@@ -84,7 +84,7 @@ const statusDisplayLabels = {
 };
 
 const allowedTransitions = {
-  submitted: ['pending_verification', 'under_review', 'needs_changes', 'rejected'],
+  submitted: ['pending_verification', 'needs_changes', 'rejected'],
   pending_verification: ['under_review', 'needs_changes', 'rejected'],
   under_review: ['approved', 'needs_changes', 'rejected'],
   approved: ['activated', 'needs_changes', 'rejected'],
@@ -158,9 +158,10 @@ export function AdminRegistrationsPage() {
     }
   };
 
-  const change = async fields => {
-    if (!reviewReason.trim()) {
-      setModalError('Please enter a Decision Reason in the field below before updating status or verifying documents.');
+  const change = async (fields, fallbackReason = '') => {
+    const reasonText = reviewReason.trim() || fallbackReason.trim();
+    if (!reasonText) {
+      setModalError('Please enter a Decision Reason in the Review Decision section before rejecting or requesting changes.');
       return;
     }
     setBusy(true);
@@ -168,12 +169,12 @@ export function AdminRegistrationsPage() {
     try {
       const row = await authenticatedWrite(
         '/admin/registration-applications/' + selected.id + '/status',
-        { ...fields, reason: reviewReason, expectedRevision: selected.revision },
+        { ...fields, reason: reasonText, expectedRevision: selected.revision },
         'PATCH'
       );
       setSelected(row);
       setRows(old => old.map(r => r.id === row.id ? row : r));
-      setReviewReason('');
+      if (reviewReason.trim()) setReviewReason('');
     } catch (e) {
       setModalError(e.message);
     } finally {
@@ -526,23 +527,24 @@ export function AdminRegistrationsPage() {
                       <div className="space-y-1 pt-1">
                         <div className="flex items-center gap-2">
                           <button
-                            disabled={busy || !reviewReason.trim()}
-                            onClick={() => change({ documentKey: d.key, documentStatus: 'verified' })}
+                            disabled={busy || d.status === 'verified'}
+                            onClick={() => change({ documentKey: d.key, documentStatus: 'verified' }, `${d.key} verified by admin`)}
                             className="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 transition cursor-pointer"
                           >
                             Verify {d.key}
                           </button>
                           <button
-                            disabled={busy || !reviewReason.trim()}
+                            disabled={busy || !reviewReason.trim() || d.status === 'rejected'}
+                            title={!reviewReason.trim() ? 'Enter a Decision Reason below to reject this document' : undefined}
                             onClick={() => change({ documentKey: d.key, documentStatus: 'rejected' })}
                             className="px-2.5 py-1 rounded-lg text-xs font-bold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 disabled:opacity-40 transition cursor-pointer"
                           >
                             Reject {d.key}
                           </button>
                         </div>
-                        {!reviewReason.trim() && (
-                          <span className="text-[10px] text-amber-700 block">
-                            * Type a Decision Reason below to enable verification.
+                        {!reviewReason.trim() && d.status !== 'rejected' && (
+                          <span className="text-[10px] text-slate-500 block">
+                            Verify works in 1 click; type a Decision Reason below to reject with feedback.
                           </span>
                         )}
                       </div>
@@ -558,8 +560,8 @@ export function AdminRegistrationsPage() {
                     </span>
                     {!selected.guardianConsent.verifiedAt && (
                       <button
-                        disabled={busy || !reviewReason.trim()}
-                        onClick={() => change({ guardianVerified: true })}
+                        disabled={busy}
+                        onClick={() => change({ guardianVerified: true }, 'Guardian consent verified by admin')}
                         className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0A1D3F] hover:bg-[#133C8B] disabled:opacity-40 transition cursor-pointer"
                       >
                         Verify Guardian Evidence
@@ -583,20 +585,17 @@ export function AdminRegistrationsPage() {
 
                 <AdminField className="block">
                   <span className="text-xs font-semibold text-[#0A1D3F] block mb-1">
-                    Decision Reason <span className="text-red-500">*</span>
+                    Decision Reason / Audit Remark
                   </span>
                   <AdminTextarea
                     aria-label="Registration decision reason"
                     className="w-full border border-[#E6E8EC] rounded-xl p-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#FF8A00] bg-[#F7F8FA]"
                     value={reviewReason}
                     onChange={e => setReviewReason(e.target.value)}
-                    placeholder="Enter decision reason (required to change status or verify documents)..."
+                    placeholder="Optional for advancing or verifying; required when requesting changes or rejecting..."
                     maxLength={1000}
                     rows={2}
                   />
-                  <span className="text-[10px] text-[#64748B] mt-0.5 block">
-                    Type a reason above to enable approval, review, and status update actions.
-                  </span>
                 </AdminField>
 
                 {!isDraft && availableTransitions.length > 0 && (
@@ -608,9 +607,17 @@ export function AdminRegistrationsPage() {
                       {availableTransitions.map(st => {
                         const isApprove = ['approved', 'activated'].includes(st);
                         const isReject = st === 'rejected';
+                        const needsExplicitReason = ['needs_changes', 'rejected'].includes(st);
+                        const hasPerm = can(isApprove ? 'registrations.approve' : 'registrations.review');
+                        const defaultReason = {
+                          pending_verification: 'Moved to pending verification',
+                          under_review: 'Moved to under review',
+                          approved: 'Application approved by admin',
+                          activated: 'Registration activated by admin'
+                        }[st] || '';
                         const label = {
-                          pending_verification: "Pending Verification",
-                          under_review: "Move to Under Review",
+                          pending_verification: "Step 1: Pending Verification",
+                          under_review: "Step 2: Move to Under Review",
                           needs_changes: "Request Changes",
                           approved: "Approve Application",
                           rejected: "Reject Application",
@@ -621,8 +628,9 @@ export function AdminRegistrationsPage() {
                           <button
                             key={st}
                             aria-label={st}
-                            disabled={busy || !reviewReason.trim() || !can(isApprove ? 'registrations.approve' : 'registrations.review')}
-                            onClick={() => change({ status: st })}
+                            disabled={busy || !hasPerm || (needsExplicitReason && !reviewReason.trim())}
+                            title={!hasPerm ? 'You do not have permission for this action' : (needsExplicitReason && !reviewReason.trim()) ? 'Enter a Decision Reason above first' : undefined}
+                            onClick={() => change({ status: st }, defaultReason)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                               isApprove
                                 ? 'bg-[#0A1D3F] hover:bg-[#133C8B] text-white'

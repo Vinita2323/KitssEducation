@@ -84,7 +84,7 @@ test('inline account creation, all three applications, owner tracking and admin 
   for (const kind of ['study', 'tuition', 'teacher']) await t.test(kind + ': save, reload, submit and see owned application', async sub => {
     if (!owner) return sub.skip('Account setup failed');
     if (kind !== 'study') { await page.goto(base + '/register?type=' + kind, { waitUntil: 'domcontentloaded', timeout: 120000 }); await completeDetails(kind); }
-    await page.getByRole('button', { name: 'Save application draft', exact: true }).click();
+    await page.getByRole('button', { name: 'Save & Continue to Submit', exact: true }).click();
     await page.getByText(/Application reference:/).waitFor();
     const application = new URL(page.url()).searchParams.get('application'); assert.ok(application);
     if(kind==='study'){await page.getByRole('heading',{name:'Application status: draft',exact:true}).waitFor();assert.equal((await f.models.RegistrationApplication.findById(application)).documents.length,1);}

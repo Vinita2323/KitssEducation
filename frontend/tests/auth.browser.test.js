@@ -42,7 +42,7 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 1000 }], ['mo
       } else if (path === '/auth/session/transfer') { assert.equal(input.confirmed, true); user = identity; data = { user }; }
       else if (path === '/auth/logout') { user = null; return route.fulfill({ status: 204 }); }
       else if (path === '/auth/accounts' || path === '/auth/email/resend') { status = 202; data = { challengeId: 'verify-challenge', message: 'Check email if eligible' }; }
-      else if (path === '/auth/invitations/accept') { assert.equal(input.token, 'invite-proof'); data = { challengeId: 'verify-challenge', message: 'Verify email before signing in' }; }
+      else if (path === '/auth/invitations/accept') { assert.equal(input.token, 'invite-proof'); data = { challengeId: 'verify-challenge', email: 'staff@example.invalid', message: 'Verify email before signing in' }; }
       else if (path === '/admin/users/invitations') { status = 201; data = { id: 'STAFF0123456789ABCDEF', message: 'Invitation submitted to SMTP' }; }
       else if (path === '/admin/users/invitations/STAFF0123456789ABCDEF') data = { message: 'Invitation revoked' };
       else if (path === '/auth/activate') { assert.equal(input.challengeId, 'verify-challenge'); data = { user: identity, message: 'Email verified' }; }
@@ -93,11 +93,14 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 1000 }], ['mo
       await page.getByRole('button', { name: 'Update Password' }).click();
       await page.waitForURL('**/login');
     });
-    await t.test('staff acceptance removes fragment and requires OTP before login', async () => {
+    await t.test('staff acceptance removes fragment, prefills email, and requires OTP before login', async () => {
       await goto(`${base}/staff/accept#invite-challenge.invite-proof`);
+      await page.reload({ waitUntil: 'domcontentloaded' });
       await page.getByLabel('Password', { exact: true }).fill('a long invitation password');
       await page.getByRole('button', { name: 'Set password' }).click();
       await page.getByLabel('Email OTP').fill('654321');
+      assert.equal(await page.getByLabel('Email', { exact: true }).inputValue(), 'staff@example.invalid');
+      assert.equal(await page.getByRole('button', { name: /Resend code/ }).isEnabled(), true);
       assert.equal(new URL(page.url()).hash, ''); assert.equal(user, null);
       await page.getByRole('button', { name: 'Verify email', exact: true }).click();
       await page.waitForURL('**/login');

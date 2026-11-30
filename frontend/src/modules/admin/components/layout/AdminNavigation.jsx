@@ -42,6 +42,15 @@ const groups = [
 
 const matches = (pathname, path) => pathname === path || (path !== '/admin' && pathname.startsWith(path + '/'));
 
+export function adminFirstAccessiblePath(can) {
+  for (const group of groups) {
+    for (const [, path, , permission] of group.items) {
+      if (path !== '/admin' && can(permission)) return path;
+    }
+  }
+  return null;
+}
+
 export function AdminNavigation({ mobile = false, onNavigate }) {
   const { can } = useAuth();
   const { pathname } = useLocation();

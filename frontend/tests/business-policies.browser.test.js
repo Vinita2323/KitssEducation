@@ -172,7 +172,7 @@ test('Stage 13 real browser/HTTP/MongoDB policy, free content and keyboard granu
     await page.getByRole('button', { name: 'Refresh course access', exact: true }).click(); await page.getByText('Your course access is active.', { exact: true }).waitFor();
     const rows = await f.models.Order.find({ userId: actor.user._id }); assert.equal(rows.length, 2); assert.ok(rows.every(r => r.status === 'captured' && r.simulated));
     const enrollment = await f.models.Enrollment.findOne({ userId: actor.user._id }); assert.equal(enrollment.purchaseHistory.length, 1); assert.notEqual(String(enrollment.orderId), first.id);
-    await goto('/orders'); await page.getByRole('button', { name: 'View Receipt', exact: true }).first().click();
+    await goto('/orders'); await page.getByRole('button', { name: 'Receipt & Refund', exact: true }).first().click();
     await page.getByLabel('Refund reason category', { exact: true }).selectOption('technical_failure');
     await page.getByLabel('Reason', { exact: true }).fill('Synthetic browser refund review');
     await page.getByLabel('Supporting explanation (no sensitive document data)', { exact: true }).fill('Test evidence only');
@@ -185,7 +185,7 @@ test('Stage 13 real browser/HTTP/MongoDB policy, free content and keyboard granu
   });
   await t.test('exceptional request/issue UI respects the independent policy gate and produces no payment', async () => {
     await identity(d.admin); await goto('/admin/access-requests');
-    await page.getByLabel('User reference', { exact: true }).fill(d.other.user.publicId); await page.getByLabel('Book or course reference', { exact: true }).fill(d.book.id);
+    await page.getByLabel('Student email or User ID', { exact: true }).fill(d.other.user.publicId); await page.getByLabel('Choose book', { exact: true }).selectOption(d.book.id);
     await page.getByLabel('Access ends', { exact: true }).fill(new Date(Date.now() + 86400000).toISOString().slice(0, 16));
     await page.getByLabel('Reason', { exact: true }).fill('Synthetic browser exceptional access');
     const requested = page.waitForResponse(r => r.url().endsWith('/admin/access-requests') && r.request().method() === 'POST');

@@ -68,11 +68,24 @@ export function RegistrationDraftControls({ kind, formData, setFormData, showSub
   };
   const selectedDocuments = uploadSelected && Object.entries(formData).some(([key,value])=>key.endsWith('File') && value instanceof File);
   const dirty = saved && (selectedDocuments || Object.entries(formData).filter(([key]) => !/File$|Preview$|^aadharNumber$/.test(key)).some(([key, value]) => value !== (saved.applicant?.[key] ?? (typeof value === 'boolean' ? false : ''))));
-  return <aside className={showSubmission ? "p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm space-y-3" : "text-sm space-y-3"}>
-    {error && <p role="alert" className="text-red-700">{error}</p>}
-    {saved && <p role="status">Application reference: {saved.reference}. <Link className="underline" to="/my-applications">My applications</Link></p>}
-    {user?.emailVerified ? <button type="button" disabled={busy || saved && !['draft','needs_changes'].includes(saved.status)} onClick={save} className="bg-[#0A1D3F] text-white px-3 py-2 rounded-lg disabled:opacity-50">{busy ? 'Saving...' : saved ? 'Save changes' : 'Save application draft'}</button> : <p>Verify your email and sign in here before saving your application.</p>}
-    {showSubmission && (saved ? busy ? <p role="status">Saving your application and documents...</p> : dirty && ['draft','needs_changes'].includes(saved.status) ? <p>Save your changes before uploading documents or submitting.</p> : <RegistrationSubmission key={saved.id} application={saved} onChange={setSaved} beforeSubmit={beforeSubmit} /> : <p>Save your details to see document requirements and submit.</p>)}
+  return <aside className={showSubmission ? "p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm space-y-3" : "text-sm space-y-3"}>
+    {error && <p role="alert" className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">{error}</p>}
+    {saved && <p role="status" className="text-xs text-slate-700">Application reference: <strong className="font-mono text-[#0A1D3F]">{saved.reference}</strong>. <Link className="underline font-semibold text-blue-700" to="/my-applications">My applications</Link></p>}
+    {user?.emailVerified ? (
+      <button
+        type="button"
+        disabled={busy || (saved && !['draft', 'needs_changes'].includes(saved.status))}
+        onClick={save}
+        className="bg-[#0A1D3F] hover:bg-[#133C8B] text-white px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer transition"
+      >
+        {busy ? 'Saving...' : saved ? 'Save changes' : 'Save & Continue to Submit'}
+      </button>
+    ) : (
+      <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+        Verify your email and sign in above before saving your application.
+      </p>
+    )}
+    {showSubmission && (saved ? busy ? <p role="status" className="text-xs text-slate-600">Saving your application and documents...</p> : dirty && ['draft', 'needs_changes'].includes(saved.status) ? <p className="text-xs text-amber-800">Click "Save changes" above before submitting.</p> : <RegistrationSubmission key={saved.id} application={saved} onChange={setSaved} beforeSubmit={beforeSubmit} /> : <p className="text-xs text-slate-500">Save your details above to attach/verify documents and submit for review.</p>)}
   </aside>;
 }
 

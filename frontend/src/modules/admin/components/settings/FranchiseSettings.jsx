@@ -64,9 +64,14 @@ export function FranchiseSettings({ record, locked, onChanged }) {
     </div>}
   </fieldset>;
 
+  const joiningSummary = form.joining.enabled ? (form.joining.rupees ? '₹' + form.joining.rupees : 'Paid') : 'Free';
+  const renewalSummary = form.renewal.enabled ? ((form.renewal.rupees ? '₹' + form.renewal.rupees : 'Paid') + ' / ' + (form.renewal.months || 12) + ' mo') : 'Not required';
   return <form noValidate onSubmit={e => { e.preventDefault(); run(false); }} className="space-y-5" aria-label="Franchise rules">
     <Notice tone={tone === 'success' ? 'success' : 'warning'}>
-      <div className="flex flex-wrap items-center gap-2"><Status tone={tone}>{label}</Status><span>{!published ? 'Franchise applications are closed until you publish these rules.' : !published.acceptingApplications ? 'The rules are published, but new applications are paused.' : 'Institutions can apply under the published rules' + (published.effectiveFrom ? ' (since ' + showDay(published.effectiveFrom) + ')' : '') + '.'}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2"><Status tone={tone}>{label}</Status><span>{!published ? 'Franchise applications are closed until you publish these rules.' : !published.acceptingApplications ? 'The rules are published, but new applications are paused.' : 'Institutions can apply under the published rules' + (published.effectiveFrom ? ' (since ' + showDay(published.effectiveFrom) + ')' : '') + '.'}</span></div>
+        <span className="text-xs font-semibold">{docs.length} document(s) · Joining: {joiningSummary} · Renewal: {renewalSummary}</span>
+      </div>
       {pending && published && <p className="mt-1">You have changes that are not published yet. Applicants still see the published rules.</p>}
     </Notice>
     {locked && <p className="text-sm">Only the main administrator can change franchise rules.</p>}
@@ -131,7 +136,7 @@ export function FranchiseSettings({ record, locked, onChanged }) {
       </AdminCard>
       {issues.length > 0 && <ul className="text-sm text-red-700 list-disc pl-5">{issues.map(i => <li key={i}>{i}</li>)}</ul>}
       {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}{message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
-      {!locked && <SaveBar reason={reason} setReason={setReason} label="Save draft" busy={busy} disabled={!dirty} dirty={dirty} history={record.history}
+      {!locked && <SaveBar reason={reason} setReason={setReason} label="Save draft" busy={busy} disabled={!dirty} dirty={dirty} history={record.history} reasonPresets={['Franchise fee update', 'Updated franchise documents', 'Updated agreement terms', 'Open / pause franchise intake']}
         extra={<button type="button" className="admin-btn admin-btn-accent" disabled={busy || !pending || !reason.trim()} onClick={() => run(true)}>Publish changes</button>} />}
     </fieldset>
   </form>;

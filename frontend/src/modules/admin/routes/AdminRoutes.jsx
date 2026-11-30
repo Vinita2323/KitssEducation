@@ -22,10 +22,21 @@ const AdminBooksPage = lazyPage(() => import("../pages/AdminBooksPage"), "AdminB
 
 const AdminTaxonomiesPage = lazyPage(() => import('../pages/AdminTaxonomiesPage'), "AdminTaxonomiesPage");
 import { RouteGuard } from '../../../shared/auth/RouteGuard';
+import { useAuth } from '../../user/context/AuthContext';
+import { adminFirstAccessiblePath } from '../components/layout/AdminNavigation';
 const AdminContentPage = lazyPage(() => import('../pages/AdminContentPage'), "AdminContentPage");
 const AdminMediaPage = lazyPage(() => import('../pages/AdminMediaPage'), "AdminMediaPage");
 const AdminSiteSettingsPage = lazyPage(() => import('../pages/AdminSiteSettingsPage'), "AdminSiteSettingsPage");
 import { LoginPage } from '../../user/pages/auth/LoginPage';
+
+function AdminHome() {
+  const { can } = useAuth();
+  if (can('dashboard.read')) return <AdminDashboardPage />;
+  const fallback = adminFirstAccessiblePath(can);
+  if (fallback) return <Navigate to={fallback} replace />;
+  return <RouteGuard permission="dashboard.read"><AdminDashboardPage /></RouteGuard>;
+}
+
 export const AdminRoutes = () => {
   return (
     <Routes>
@@ -45,7 +56,7 @@ export const AdminRoutes = () => {
         <Route path="media" element={<RouteGuard permission="media.read"><AdminMediaPage /></RouteGuard>} />
         <Route path="settings" element={<RouteGuard permission="settings.read"><AdminSiteSettingsPage /></RouteGuard>} />
         <Route path="taxonomies" element={<RouteGuard permission="content.read"><AdminTaxonomiesPage /></RouteGuard>} />
-        <Route index element={<RouteGuard permission="dashboard.read"><AdminDashboardPage /></RouteGuard>} />
+        <Route index element={<AdminHome />} />
         <Route path="universities" element={<RouteGuard permission="institutions.read"><AdminUniversitiesPage /></RouteGuard>} />
         <Route path="colleges" element={<RouteGuard permission="institutions.read"><AdminCollegesPage /></RouteGuard>} />
         <Route path="colleges/:collegeId/courses" element={<RouteGuard permission="institutions.read"><AdminCollegeCoursesPage /></RouteGuard>} />

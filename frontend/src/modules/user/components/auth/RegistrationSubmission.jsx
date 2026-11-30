@@ -247,23 +247,32 @@ export function RegistrationSubmission({ application, onChange, beforeSubmit }) 
       )}
 
       {application.feeSnapshot?.feeRequired && application.status !== 'draft' && application.paymentState !== 'verified' && (
-        <button
-          type="button"
-          disabled={busy}
-          className="w-full sm:w-auto p-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-sm"
-          onClick={() => action(async () => {
-            const order = await commerceService.create({ kind: 'registration_fee', id: application.id }, orderKey.current);
-            await openRazorpayCheckout({
-              orderId: order.id,
-              attemptKey: order.attemptId || attemptKey.current,
-              onSuccess: () => action(refresh),
-              onDismiss: () => setMessage('Checkout cancelled; no payment or activation inferred.'),
-              onFailure: e => setMessage(e.message),
-            });
-          })}
-        >
-          Pay approved registration fee: INR {(application.feeSnapshot.amountMinor / 100).toFixed(2)}
-        </button>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            disabled={busy}
+            className="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-sm cursor-pointer disabled:opacity-50"
+            onClick={() => action(async () => {
+              const order = await commerceService.create({ kind: 'registration_fee', id: application.id }, orderKey.current);
+              await openRazorpayCheckout({
+                orderId: order.id,
+                attemptKey: order.attemptId || attemptKey.current,
+                onSuccess: () => action(refresh),
+                onDismiss: () => setMessage('Checkout cancelled; no payment or activation inferred.'),
+                onFailure: e => setMessage(e.message),
+              });
+            })}
+          >
+            {application.status === 'approved'
+              ? `Pay approved registration fee: INR ${(application.feeSnapshot.amountMinor / 100).toFixed(2)}`
+              : `Pay registration fee: INR ${(application.feeSnapshot.amountMinor / 100).toFixed(2)}`}
+          </button>
+          <p className="text-[11px] text-slate-500">
+            {application.status === 'approved'
+              ? 'Your application is approved — complete payment so admin can activate it.'
+              : 'You can complete payment now or wait for review; verified payment is required before activation.'}
+          </p>
+        </div>
       )}
 
       {application.kind === 'study' && <p className="text-xs text-slate-500">KITSS will contact you and handle further guidance and arrangements directly.</p>}

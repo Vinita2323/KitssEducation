@@ -43,9 +43,47 @@ export function createCommerceRouter(service, { operations } = {}) {
   router.patch('/admin/business-policies', requirePermission('settings.write'), async (req, res) => reply(req, res, await service.business.save(req.body, req.auth, ctx(req))));
   router.post('/books/:id/access', requireSession, async (req, res) => { object(req.body, []); reply(req, res, await service.freeBook(req.params.id, req.auth, ctx(req))); });
   router.post('/me/orders/:id/refund-requests', requireSession, async (req, res) => reply(req, res, await service.business.refund(req.params.id, req.body, req.auth, ctx(req)), 201));
-  router.get('/admin/refund-requests', requirePermission('refunds.read'), async (req, res) => { object(req.query, ['page', 'status']); const page = Number(req.query.page ?? 1); if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new AppError(422, 'INVALID_INPUT', 'Invalid page'); if (req.query.status && !['pending', 'approved', 'rejected'].includes(req.query.status)) throw new AppError(422, 'INVALID_INPUT', 'Invalid status'); const filter = req.query.status ? { 'refundRequest.status': req.query.status } : { refundRequest: { $ne: null } }; reply(req, res, { items: (await service.models.Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20)).map(orderDTO), page, total: await service.models.Order.countDocuments(filter) }); });
+  router.get('/admin/refund-requests', requirePermission('refunds.read'), async (req, res) => {
+    object(req.query, ['page', 'status']); const page = Number(req.query.page ?? 1);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new AppError(422, 'INVALID_INPUT', 'Invalid page');
+    if (req.query.status && !['pending', 'approved', 'rejected'].includes(req.query.status)) throw new AppError(422, 'INVALID_INPUT', 'Invalid status');
+    const filter = req.query.status ? { 'refundRequest.status': req.query.status } : { refundRequest: { $ne: null } };
+    const orders = await service.models.Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20);
+    const users = orders.length ? await service.authService.models.User.find({ _id: { $in: [...new Set(orders.map(o => o.userId).filter(Boolean))] } }).select('name emailNormalized publicId').lean() : [];
+    const byId = new Map(users.map(u => [String(u._id), u]));
+    const items = orders.map(row => {
+      const owner = byId.get(String(row.userId));
+      return { ...orderDTO(row), ...(owner ? { studentName: owner.name ?? null, studentEmail: owner.emailNormalized ?? null, studentPublicId: owner.publicId ?? null } : {}) };
+    });
+    reply(req, res, { items, page, total: await service.models.Order.countDocuments(filter) });
+  });
   router.patch('/admin/orders/:id/refund-request', requirePermission('refunds.review'), async (req, res) => reply(req, res, await service.business.refundReview(req.params.id, req.body, ctx(req))));
-  router.get('/admin/access-requests', requirePermission('access.read'), async (req, res) => { object(req.query, ['page']); const page = Number(req.query.page ?? 1); if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new AppError(422, 'INVALID_INPUT', 'Invalid page'); reply(req, res, { items: await service.models.AccessRequest.find().sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20).lean(), page, total: await service.models.AccessRequest.countDocuments() }); });
+  router.get('/admin/access-requests', requirePermission('access.read'), async (req, res) => {
+    object(req.query, ['page', 'status']); const page = Number(req.query.page ?? 1);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new AppError(422, 'INVALID_INPUT', 'Invalid page');
+    if (req.query.status && !['pending', 'issued', 'rejected'].includes(req.query.status)) throw new AppError(422, 'INVALID_INPUT', 'Invalid status');
+    const filter = req.query.status ? { status: req.query.status } : {};
+    const rows = await service.models.AccessRequest.find(filter).sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20).lean();
+    const userIds = [...new Set(rows.map(r => r.userId).filter(Boolean))];
+    const bookIds = [...new Set(rows.filter(r => r.kind === 'book').map(r => r.resourceId).filter(Boolean))];
+    const courseIds = [...new Set(rows.filter(r => r.kind === 'course').map(r => r.resourceId).filter(Boolean))];
+    const [users, books, courses, settings] = await Promise.all([
+      userIds.length ? service.authService.models.User.find({ _id: { $in: userIds } }).select('name emailNormalized publicId').lean() : [],
+      bookIds.length ? service.publishingModule.models.Book.find({ _id: { $in: bookIds } }).select('title publishedSnapshot.title').lean() : [],
+      courseIds.length && service.learning ? service.learning.models.Course.find({ _id: { $in: courseIds } }).select('title publishedSnapshot.title').lean() : [],
+      service.business.settings().catch(() => null),
+    ]);
+    const uMap = new Map(users.map(u => [String(u._id), u]));
+    const bMap = new Map(books.map(b => [String(b._id), b.publishedSnapshot?.title || b.title || null]));
+    const cMap = new Map(courses.map(c => [String(c._id), c.publishedSnapshot?.title || c.title || null]));
+    const items = rows.map(row => {
+      const u = uMap.get(String(row.userId));
+      const resourceTitle = row.kind === 'book' ? bMap.get(String(row.resourceId)) : cMap.get(String(row.resourceId));
+      return { ...row, ...(u ? { userName: u.name ?? null, userEmail: u.emailNormalized ?? null, userPublicId: u.publicId ?? null } : {}), ...(resourceTitle ? { resourceTitle } : {}) };
+    });
+    const policy = settings?.value?.manualAccess;
+    reply(req, res, { items, page, total: await service.models.AccessRequest.countDocuments(filter), policyApproved: Boolean(policy?.approved), paidRevocationApproved: Boolean(policy?.paidRevocationApproved) });
+  });
   router.post('/admin/access-requests', requirePermission('access.request'), async (req, res) => reply(req, res, await service.business.accessRequest(req.body, req.auth, ctx(req)), 201));
   router.patch('/admin/access-requests/:id', requirePermission('access.issue'), async (req, res) => reply(req, res, await service.business.accessReview(req.params.id, req.body, req.auth, ctx(req))));
   router.post('/orders', requireSession, async (req, res) => reply(req, res, await service.create(req.body, req.auth, ctx(req)), 201));
@@ -70,7 +108,18 @@ export function createCommerceRouter(service, { operations } = {}) {
     reply(req, res, { asOf: new Date(), period: payments.period, payments, overview });
   });
   router.get('/admin/orders', requirePermission('commerce.read'), async (req, res) => res.json({ ...await service.list(req.query, req.auth, true), requestId: req.requestId }));
-  router.get('/admin/orders/:id', requirePermission('commerce.read'), async (req, res) => { const row = await service.models.Order.findById(id(req.params.id)); if (!row) throw new AppError(404, 'NOT_FOUND', 'Order was not found'); const events = row.providerOrderId ? await service.models.Job.find({ providerOrderId: row.providerOrderId, scope: row.providerScope }).select('_id state attempts lastError paymentId providerOrderId').limit(100).lean() : []; reply(req, res, { ...orderDTO(row), eventHistory: events.map(e => ({ id: String(e._id), state: e.state, attempts: e.attempts, lastError: e.lastError, paymentId: e.paymentId, providerOrderId: e.providerOrderId })) }); });
+  router.get('/admin/orders/:id', requirePermission('commerce.read'), async (req, res) => {
+    const row = await service.models.Order.findById(id(req.params.id)); if (!row) throw new AppError(404, 'NOT_FOUND', 'Order was not found');
+    const [events, owner] = await Promise.all([
+      row.providerOrderId ? service.models.Job.find({ providerOrderId: row.providerOrderId, scope: row.providerScope }).select('_id state attempts lastError paymentId providerOrderId').limit(100).lean() : [],
+      row.userId ? service.authService.models.User.findById(row.userId).select('name emailNormalized publicId').lean() : null,
+    ]);
+    reply(req, res, {
+      ...orderDTO(row),
+      ...(owner ? { studentName: owner.name ?? null, studentEmail: owner.emailNormalized ?? null, studentPublicId: owner.publicId ?? null } : {}),
+      eventHistory: events.map(e => ({ id: String(e._id), state: e.state, attempts: e.attempts, lastError: e.lastError, paymentId: e.paymentId, providerOrderId: e.providerOrderId }))
+    });
+  });
   router.post('/admin/orders/:id/reconcile', requirePermission('commerce.reconcile'), async (req, res) => { object(req.body, []); await service.authService.limit(ctx(req), req.auth.user.publicId, 'admin-reconcile', 30); reply(req, res, await service.reconcile({ id: req.params.id }, ctx(req)), 202); });
   router.post('/registration-applications', requireSession, async (req, res) => reply(req, res, await service.createApplication(req.body, req.auth, ctx(req)), 201));
   router.get('/me/registration-applications', requireSession, async (req, res) => {

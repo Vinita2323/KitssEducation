@@ -173,6 +173,7 @@ test('Stage 3 real MongoDB atomic authentication (dedicated fresh database only)
     const proof = message => { const [challengeId, token] = message.link.split('#')[1].split('.'); return { challengeId, token, newPassword: password }; };
     await assert.rejects(service.accept(proof(first), ctx()), { code: 'INVALID_CHALLENGE' });
     const accepted = await service.accept(proof(second), ctx());
+    assert.equal(accepted.email, 'staff@example.invalid');
     await assert.rejects(service.accept(proof(second), ctx()), { code: 'INVALID_CHALLENGE' });
     await assert.rejects(service.login({ identifier: 'staff@example.invalid', password, kind: 'admin' }, ctx()), { code: 'INVALID_CREDENTIALS' });
     await service.activate({ challengeId: accepted.challengeId, otp: mail.messages.at(-1).code }, ctx());
@@ -186,6 +187,11 @@ test('Stage 3 real MongoDB atomic authentication (dedicated fresh database only)
     await service.revokeInvitation(admin, pending.id, ctx());
     await service.revokeInvitation(admin, pending.id, ctx());
     await assert.rejects(service.accept(revocable, ctx()), { code: 'INVALID_CHALLENGE' });
+    // Revoked pending invitations can be re-invited with updated roles later.
+    const reinvited = await service.invite(admin, { name: 'Reinvited Staff', email: 'revoked@example.invalid', permissions: ['books.read'] }, ctx());
+    assert.equal(reinvited.id, pending.id);
+    const reinvitedAccepted = await service.accept(proof(mail.messages.at(-1)), ctx());
+    assert.equal(reinvitedAccepted.email, 'revoked@example.invalid');
     assert.ok(invited.id);
   });
   await t.test('concurrent first logins create only one active student session; expiry/status checks', async () => {

@@ -60,12 +60,20 @@ export function PaymentSettings({ record, locked, save }) {
       </AdminCard>
 
       <AdminCard title="Receipt details" bodyClassName="space-y-3">
-        <p className="text-sm text-[#53647c]">Shown as the seller on payment receipts. Adding a GSTIN does not turn on tax charging or official GST invoices.</p>
+        <p className="text-sm text-[#53647c]">Shown as the seller on student order details and downloadable receipts. Adding a GSTIN does not turn on tax charging or official GST invoices.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <AdminField help="" className="block">Business name<AdminInput aria-label="Business name" maxLength={2000} value={form.sellerName} onChange={e => update({ sellerName: e.target.value })} /></AdminField>
-          <AdminField help="Leave blank if not registered for GST." className="block">GSTIN (optional)<AdminInput aria-label="GSTIN" maxLength={15} value={form.gstin} onChange={e => update({ gstin: e.target.value.toUpperCase() })} /></AdminField>
-          <AdminField help="" className="block sm:col-span-2">Business address<AdminTextarea aria-label="Business address" rows={2} maxLength={2000} value={form.sellerAddress} onChange={e => update({ sellerAddress: e.target.value })} /></AdminField>
+          <AdminField help="" className="block">Business name<AdminInput aria-label="Business name" placeholder="KITSS Education" maxLength={2000} value={form.sellerName} onChange={e => update({ sellerName: e.target.value })} /></AdminField>
+          <AdminField help="Leave blank if not registered for GST." className="block">GSTIN (optional)<AdminInput aria-label="GSTIN" placeholder="22AAAAA0000A1Z5" maxLength={15} value={form.gstin} onChange={e => update({ gstin: e.target.value.toUpperCase() })} /></AdminField>
+          <AdminField help="" className="block sm:col-span-2">Business address<AdminTextarea aria-label="Business address" placeholder="Registered office or billing address" rows={2} maxLength={2000} value={form.sellerAddress} onChange={e => update({ sellerAddress: e.target.value })} /></AdminField>
         </div>
+        {(form.sellerName.trim() || form.sellerAddress.trim() || form.gstin.trim()) && (
+          <div className="rounded-xl bg-[#F7F8FA] border border-[#e1e7f0] p-3 text-xs space-y-0.5 text-[#53647c]">
+            <p className="font-semibold text-[#0A1D3F]">Receipt preview</p>
+            <p className="font-semibold text-[#0A1D3F]">{form.sellerName.trim() || 'Business name not set'}</p>
+            {form.gstin.trim() && <p>GSTIN: <span className="font-mono">{form.gstin.trim()}</span></p>}
+            {form.sellerAddress.trim() && <p>{form.sellerAddress.trim()}</p>}
+          </div>
+        )}
       </AdminCard>
 
       <AdminCard title="Access exceptions" bodyClassName="space-y-3">
@@ -76,7 +84,7 @@ export function PaymentSettings({ record, locked, save }) {
 
       {issues.length > 0 && <ul className="text-sm text-red-700 list-disc pl-5">{issues.map(i => <li key={i}>{i}</li>)}</ul>}
       {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}{message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
-      {!locked && <SaveBar reason={reason} setReason={setReason} label="Save payment settings" busy={busy} disabled={!dirty} dirty={dirty} history={record.history} />}
+      {!locked && <SaveBar reason={reason} setReason={setReason} label="Save payment settings" busy={busy} disabled={!dirty} dirty={dirty} history={record.history} reasonPresets={['Updated refund rules', 'Updated receipt seller details', 'Updated exceptional access controls']} />}
     </fieldset>
   </form>;
 }

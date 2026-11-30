@@ -44,5 +44,16 @@ export function useOriginalRegistration(kind, formData, setFormData, setErrors) 
       reader.readAsDataURL(file);
     }
   };
-  return { kind, enabled, user, config, policy, application, setApplication, canChooseDocument, chooseDocument, choices: (type, selected) => [...new Set([...(taxonomy[type] || []).map(v => v.label), ...(selected ? [selected] : [])])] };
+  const choices = (type, selected, parentLabel) => {
+    let items = taxonomy[type] || [];
+    if (type === 'class' && parentLabel) {
+      const board = (taxonomy.board || []).find(b => b.label === parentLabel);
+      if (board) {
+        const scoped = items.filter(c => c.parentIds?.includes(board.id));
+        if (scoped.length) items = scoped;
+      }
+    }
+    return [...new Set([...items.map(v => v.label), ...(selected ? [selected] : [])])];
+  };
+  return { kind, enabled, user, config, policy, application, setApplication, canChooseDocument, chooseDocument, choices };
 }

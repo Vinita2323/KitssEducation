@@ -148,7 +148,7 @@ export const AdminFranchiseRequestsPage = () => {
   };
   const editorDialog = useDialogFocus(Boolean(selectedFranchise), () => setSelectedFranchise(null));
   return (
-    <div className="space-y-6"><FranchiseFeeStatus />
+    <div className="space-y-6">
       {loadError && <p role="alert" className="p-3 bg-red-50 text-red-700 rounded-xl">{loadError}</p>}
       {/* Header Banner */}
       <div className="bg-white rounded-2xl border border-[#E6E8EC] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -172,6 +172,8 @@ export const AdminFranchiseRequestsPage = () => {
           </span>
         </div>
       </div>
+
+      <FranchiseFeeStatus />
 
       {/* Filter & Search Bar */}
       <div className="bg-white rounded-2xl border border-[#E6E8EC] p-4 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -248,8 +250,11 @@ export const AdminFranchiseRequestsPage = () => {
                       onClick={() => handleOpenDetail(fran)}
                     >
                       {/* Ref ID & Contact Person */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-mono font-bold text-xs text-[#0A1D3F] block">
+                      <td className="py-3.5 px-4 max-w-[230px]">
+                        <span
+                          title={fran.applicationId}
+                          className="font-mono font-bold text-xs text-[#0A1D3F] block truncate"
+                        >
                           {fran.applicationId}
                         </span>
                         <div className="font-semibold text-[#0A1D3F] mt-0.5">
@@ -631,7 +636,7 @@ export const AdminFranchiseRequestsPage = () => {
                               <div className="flex items-center gap-2 pt-2 border-t border-slate-200/80">
                                 <button
                                   type="button"
-                                  disabled={processing || !can('franchises.review') || !adminNote.trim() || isVerified}
+                                  disabled={processing || !can('franchises.review') || isVerified}
                                   onClick={async () => {
                                     setProcessing(true);
                                     try {
@@ -639,7 +644,7 @@ export const AdminFranchiseRequestsPage = () => {
                                         expectedRevision: selectedFranchise.revision,
                                         key: doc.key,
                                         state: 'verified',
-                                        reason: adminNote
+                                        reason: adminNote.trim() || `${docLabel} verified by admin`
                                       });
                                       setSelectedFranchise(await adminService.getFranchise(selectedFranchise.id));
                                       showSuccess(`${docLabel} marked as verified`);
@@ -658,6 +663,7 @@ export const AdminFranchiseRequestsPage = () => {
                                 <button
                                   type="button"
                                   disabled={processing || !can('franchises.review') || !adminNote.trim() || isRejected}
+                                  title={!adminNote.trim() ? 'Enter a note in the review box below before rejecting' : undefined}
                                   onClick={async () => {
                                     setProcessing(true);
                                     try {
@@ -688,9 +694,9 @@ export const AdminFranchiseRequestsPage = () => {
                     </div>
 
                     {!adminNote.trim() && ['Pending', 'Needs changes'].includes(selectedFranchise.status) && (
-                      <p className="text-[11px] text-amber-700 bg-amber-50/80 border border-amber-200 rounded-lg p-2.5 flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                        <span>Type an audit review note in the decision box below to enable the document verification buttons.</span>
+                      <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
+                        <span>Click Verify directly to accept a document. Enter a note below only when rejecting or requesting changes.</span>
                       </p>
                     )}
                   </div>
@@ -761,13 +767,13 @@ export const AdminFranchiseRequestsPage = () => {
                     </div>
                     <button
                       type="button"
-                      disabled={processing || !can('franchises.approve') || !adminNote.trim()}
+                      disabled={processing || !can('franchises.approve')}
                       onClick={async () => {
                         setProcessing(true);
                         try {
                           await authenticatedWrite('/admin/franchise-applications/' + selectedFranchise.id + '/renewal-review', {
                             expectedRevision: selectedFranchise.revision,
-                            reason: adminNote
+                            reason: adminNote.trim() || 'Renewal approved by admin'
                           });
                           setSelectedFranchise(await adminService.getFranchise(selectedFranchise.id));
                           showSuccess('Renewal approved for payment or free renewal');
@@ -887,9 +893,9 @@ export const AdminFranchiseRequestsPage = () => {
                     {selectedFranchise.status === 'Pending' && (
                       <button
                         type="button"
-                        disabled={processing || !can('franchises.approve') || !adminNote.trim() || !allRequiredVerified}
-                        title={!allRequiredVerified ? 'All required documents must be verified first' : !adminNote.trim() ? 'Enter a review note first' : 'Approve franchise'}
-                        onClick={() => handleStatusChange("Approved", adminNote)}
+                        disabled={processing || !can('franchises.approve') || !allRequiredVerified}
+                        title={!allRequiredVerified ? 'All required documents must be verified first' : 'Approve franchise'}
+                        onClick={() => handleStatusChange("Approved", adminNote.trim() || 'Franchise application verified and approved')}
                         className="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
                       >
                         {processing ? (

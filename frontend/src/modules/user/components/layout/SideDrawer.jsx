@@ -280,10 +280,16 @@ export const SideDrawer = ({ isOpen, onClose, support = {} }) => {
               <span className="text-gray-500">Email Support:</span>
               <span className="font-bold break-all">{support.email || 'Not configured'}</span>
             </div>
-            <div className="flex items-center justify-between p-2.5 rounded-lg border border-[#E6E8EC]">
+            <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#E6E8EC]">
               <span className="text-gray-500">Hours:</span>
-              <span className="font-bold break-words">{support.hours || 'Not configured'}</span>
+              <span className="font-bold break-words text-right">{support.hours || 'Not configured'}</span>
             </div>
+            {support.address && (
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#E6E8EC]">
+                <span className="text-gray-500">Office:</span>
+                <span className="font-bold break-words text-right">{support.address}</span>
+              </div>
+            )}
           </div>
           <PrimaryButton
             fullWidth

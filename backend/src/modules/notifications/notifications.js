@@ -116,7 +116,8 @@ export async function createNotificationService({
     } = row.toObject?.() ?? row;
     return {
       ...rest,
-      id: String(_id)
+      id: String(_id),
+      sourceType: sourceEventId ? 'system' : 'manual'
     };
   };
   // Admin screens show who a targeted notice goes to by account ID, name and email, never raw database ids.
@@ -268,7 +269,7 @@ export async function createNotificationService({
     },
     async tick() { await service.maintenance(); await service.processBusinessEvents(); await service.processPush(); },
     async list(query, auth, admin = false) {
-      object(query, ['page', 'pageSize', ...(admin ? ['status', 'category'] : ['read'])]);
+      object(query, ['page', 'pageSize', ...(admin ? ['status', 'category', 'source', 'q'] : ['read'])]);
       const {
         page,
         pageSize
@@ -277,6 +278,15 @@ export async function createNotificationService({
       const filter = admin ? {} : await audience(auth);
       if (admin && query.status) filter.status = text(query.status, 30);
       if (admin && query.category) filter.category = text(query.category, 30);
+      if (admin && query.source) {
+        const src = text(query.source, 20);
+        if (!['manual', 'system'].includes(src)) throw invalid('Invalid notification source filter');
+        filter.sourceEventId = src === 'manual' ? null : { $ne: null };
+      }
+      if (admin && typeof query.q === 'string' && query.q.trim()) {
+        const match = new RegExp(escapeRegex(text(query.q, 100).trim()), 'i');
+        filter.$or = [{ title: match }, { message: match }];
+      }
       // Read state is joined inside the database (unique notificationId+userId receipt index) instead of
       // loading every receipt the student ever made and sending it back as a growing $nin list.
       const readLookup = {

@@ -42,7 +42,14 @@ export const UserLayout = () => {
       </main>
 
       {settingsError && <p role="status" className="text-xs text-amber-700 px-4">Public contact information is temporarily unavailable.</p>}
-      {publicSettings.support && <address className="not-italic text-xs text-[#667085] px-4 py-2 text-center">{publicSettings.support.email && <a href={'mailto:'+publicSettings.support.email}>{publicSettings.support.email}</a>} {publicSettings.support.phone} {publicSettings.support.address} {publicSettings.support.hours}</address>}
+      {Boolean(publicSettings.support?.email || publicSettings.support?.phone || publicSettings.support?.address || publicSettings.support?.hours) && (
+        <address className="not-italic text-xs text-[#667085] bg-white/90 border-t border-[#E6E8EC] px-4 py-2 text-center flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          {publicSettings.support?.email && <a href={'mailto:' + publicSettings.support.email} className="underline text-[#0A1D3F] hover:text-[#FF8A00]">{publicSettings.support.email}</a>}
+          {publicSettings.support?.phone && <span>{publicSettings.support.phone}</span>}
+          {publicSettings.support?.address && <span>{publicSettings.support.address}</span>}
+          {publicSettings.support?.hours && <span>{publicSettings.support.hours}</span>}
+        </address>
+      )}
       {/* Mobile Bottom Navigation (Visible only < 768px) */}
       <BottomNavigation />
 
@@ -102,11 +109,14 @@ export const UserLayout = () => {
                 <li className="text-xs text-[#0A1D3F] font-semibold pt-1">
                   {publicSettings.support?.phone || "Support phone not configured"}
                 </li>
+                {publicSettings.support?.email && <li className="text-xs break-all">{publicSettings.support.email}</li>}
+                {publicSettings.support?.hours && <li className="text-xs">{publicSettings.support.hours}</li>}
+                {publicSettings.support?.address && <li className="text-xs">{publicSettings.support.address}</li>}
               </ul>
             </div>
           </div>
 
-          {publicSettings.footer?.links?.length > 0 && <nav aria-label="Published footer links" className="flex flex-wrap gap-4 mt-5 text-xs">{publicSettings.footer.links.map((link, index) => link.type === 'internal' ? <Link key={index} to={link.target} className="underline break-all">{link.target}</Link> : <a key={index} href={link.target} target="_blank" rel="noopener noreferrer" className="underline break-all">{link.target}</a>)}</nav>}
+          {publicSettings.footer?.links?.length > 0 && <nav aria-label="Published footer links" className="flex flex-wrap gap-2 mt-5 text-xs">{publicSettings.footer.links.map((link, index) => link.type === 'internal' ? <Link key={index} to={link.target} className="rounded-full bg-[#F7F8FA] border border-[#E6E8EC] px-3 py-1 underline break-all hover:border-[#FF8A00]">{link.target}</Link> : <a key={index} href={link.target} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#F7F8FA] border border-[#E6E8EC] px-3 py-1 underline break-all hover:border-[#FF8A00]">{link.target}</a>)}</nav>}
 
           <div className="border-t border-[#E6E8EC] mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#667085]">
             <p>{publicSettings.footer?.copyright || <>© {new Date().getFullYear()} KITSS EDUCATION. All Rights Reserved.</>}</p>

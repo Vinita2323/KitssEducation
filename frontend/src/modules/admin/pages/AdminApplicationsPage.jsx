@@ -108,6 +108,12 @@ export const AdminApplicationsPage = () => {
 
   const handleStatusUpdate = async () => {
     if (!selectedApp) return;
+    if (newStatus === selectedApp.status) {
+      if (newNote.trim()) {
+        await handleAddNoteOnly();
+      }
+      return;
+    }
     const appId = selectedApp._id || selectedApp.id;
 
     try {
@@ -120,6 +126,7 @@ export const AdminApplicationsPage = () => {
       );
       showSuccess(`Status changed to "${newStatus}"`);
       setSelectedApp(updated);
+      setNewStatus(updated.status);
       setNewNote(""); setNoteKey(crypto.randomUUID());
       setApplications((prev) =>
         prev.map((a) => (String(a._id || a.id) === String(appId) ? updated : a))
@@ -157,6 +164,14 @@ export const AdminApplicationsPage = () => {
     "In Process": "bg-purple-50 text-purple-700 border-purple-200",
     Approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
     Rejected: "bg-rose-50 text-rose-700 border-rose-200",
+  };
+
+  const allowedAdmissionTransitions = {
+    New: ["Contacted", "In Process", "Rejected"],
+    Contacted: ["In Process", "Rejected"],
+    "In Process": ["Approved", "Rejected"],
+    Approved: [],
+    Rejected: [],
   };
 
   const statuses = ["All", "New", "Contacted", "In Process", "Approved", "Rejected"];
@@ -462,25 +477,52 @@ export const AdminApplicationsPage = () => {
 
               {/* Status Workflow Selector */}
               <div className="space-y-2 pt-2 border-t border-[#E6E8EC]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1D3F]">
-                  Update Status Workflow
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {["New", "Contacted", "In Process", "Approved", "Rejected"].map((st) => (
-                    <button
-                      key={st} aria-pressed={newStatus === st}
-                      type="button"
-                      disabled={!can('admissions.review')} onClick={() => setNewStatus(st)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition border ${
-                        newStatus === st
-                          ? "bg-[#0A1D3F] text-white border-[#0A1D3F] shadow-xs"
-                          : "bg-[#F7F8FA] text-[#667085] border-[#E6E8EC] hover:bg-gray-200"
-                      }`}
-                    >
-                      {st}
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1D3F]">
+                    Update Status Workflow
+                  </h4>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusColors[selectedApp.status] || "bg-gray-100"}`}>
+                    Current: {selectedApp.status}
+                  </span>
                 </div>
+                {(() => {
+                  const nextStatuses = allowedAdmissionTransitions[selectedApp.status] || [];
+                  if (nextStatuses.length === 0) {
+                    return (
+                      <p className="text-xs text-[#667085] bg-[#F7F8FA] border border-[#E6E8EC] rounded-xl p-2.5">
+                        This application is finalized as <strong>{selectedApp.status}</strong>. You can still log internal notes below.
+                      </p>
+                    );
+                  }
+                  const selectable = [selectedApp.status, ...nextStatuses];
+                  return (
+                    <>
+                      <div className="flex flex-wrap gap-2">
+                        {selectable.map((st) => (
+                          <button
+                            key={st}
+                            aria-pressed={newStatus === st}
+                            type="button"
+                            disabled={!can('admissions.review')}
+                            onClick={() => setNewStatus(st)}
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer disabled:opacity-50 ${
+                              newStatus === st
+                                ? "bg-[#0A1D3F] text-white border-[#0A1D3F] shadow-xs"
+                                : "bg-[#F7F8FA] text-[#667085] border-[#E6E8EC] hover:bg-gray-200"
+                            }`}
+                          >
+                            {st === selectedApp.status ? `${st} (Current)` : st}
+                          </button>
+                        ))}
+                      </div>
+                      {!nextStatuses.includes("Approved") && (
+                        <p className="text-[11px] text-[#667085]">
+                          Move the application to <strong>In Process</strong> before approving.
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Internal Admin Notes */}
@@ -559,9 +601,10 @@ export const AdminApplicationsPage = () => {
                     variant="orange"
                     size="sm"
                     loading={updating}
-                    disabled={!can('admissions.review') || newStatus === selectedApp.status} onClick={handleStatusUpdate}
+                    disabled={!can('admissions.review') || (newStatus === selectedApp.status && !newNote.trim())}
+                    onClick={handleStatusUpdate}
                   >
-                    Update Application
+                    {newStatus === selectedApp.status ? "Save Note" : "Update Application"}
                   </PrimaryButton>
                 </div>
               </div>

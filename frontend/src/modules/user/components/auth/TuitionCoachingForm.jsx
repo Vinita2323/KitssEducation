@@ -64,7 +64,6 @@ export const TuitionCoachingForm = ({ onBack }) => {
     whatsappNo: "",
     guardianContactNo: "",
     emailId: "",
-    aadharNumber: "",
     aadharCardFile: null,
     aadharCardPreview: null,
     passportPhotoFile: null,
@@ -147,7 +146,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
 
   const workflow = useOriginalRegistration('tuition', formData, setFormData, setErrors);
   const canChooseDocument = workflow.canChooseDocument;
-  const INDIAN_STATES = workflow.choices('state',formData.state || formData.stateName), BOARDS = workflow.choices('board',formData.studyBoard), CLASSES = workflow.choices('class',formData.studentClass), AVAILABLE_COURSES = workflow.choices('program',formData.applyCourseName), STUDY_LANGUAGES = workflow.choices('language',formData.studyLanguage), COACHING_COURSES = workflow.choices('program',formData.coachingCourse), EXPERIENCE_YEARS = workflow.choices('experience',formData.coachingExperience);
+  const INDIAN_STATES = workflow.choices('state',formData.state || formData.stateName), BOARDS = workflow.choices('board',formData.studyBoard), CLASSES = workflow.choices('class',formData.studentClass,formData.studyBoard), AVAILABLE_COURSES = workflow.choices('program',formData.applyCourseName), STUDY_LANGUAGES = workflow.choices('language',formData.studyLanguage), COACHING_COURSES = workflow.choices('program',formData.coachingCourse), EXPERIENCE_YEARS = workflow.choices('experience',formData.coachingExperience);
   const beforeSubmit = () => { for (let index = 1; index < 4; index++) if (!validateStep(index)) { setStep(index); return false; } return true; };
   const handleNext = () => { if (step === 4 || validateStep(step)) { setCompletedSteps(prev => new Set([...prev, step])); setStep(v => Math.min(v + 1, 5)); } };
   const handlePrev = () => setStep(v => Math.max(v - 1, 1));
@@ -257,6 +256,19 @@ export const TuitionCoachingForm = ({ onBack }) => {
                       </p>
                     </div>
                   </div>
+
+                  {!workflow.user?.emailVerified && (
+                    <div className="p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-2 text-[11px] text-amber-900">
+                      <span>A verified KITSS account is needed at the final step to save & submit.</span>
+                      <button
+                        type="button"
+                        onClick={() => setStep(5)}
+                        className="font-bold text-[#0A1D3F] underline shrink-0 cursor-pointer"
+                      >
+                        Sign in / Verify
+                      </button>
+                    </div>
+                  )}
 
                   {/* 1. Student Name */}
                   <div>

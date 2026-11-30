@@ -91,7 +91,7 @@ export async function businessNotice(event, { connection, User }) {
         const adminNotice = {
           sourceEventId: key + ':admin',
           title: 'Payment Received',
-          message: `Payment verified for Order ${record.invoiceNumber || record._id}${amountStr}. Product: ${record.product?.title || record.product?.kind || 'Item'}.`,
+          message: `Payment verified for Order ${record.reference || record._id}${amountStr}. Product: ${record.product?.title || record.product?.kind || 'Item'}.`,
           category: 'general',
           link: '/admin/orders',
           audience: { kind: 'users', userIds: admins },
@@ -122,9 +122,9 @@ export async function businessNotice(event, { connection, User }) {
           const adminNotice = {
             sourceEventId: key + ':admin',
             title: 'New Refund Request',
-            message: `Refund requested for order ${record.invoiceNumber || record._id}. Click to review request.`,
+            message: `Refund requested for order ${record.reference || record._id}. Click to review request.`,
             category: 'general',
-            link: '/admin/orders',
+            link: '/admin/refunds',
             audience: { kind: 'users', userIds: admins },
             status: 'published',
             publishedAt: event.at

@@ -95,7 +95,7 @@ test('Stage 10 admin-to-user persisted workflows and responsive shared navigatio
     for (const [kind, path, field] of [['study', '/register?type=study', 'studentName'], ['tuition', '/register?type=tuition', 'studentName'], ['teacher', '/register?type=teacher', 'fullName'], ['coaching-profile', '/coaching/register', 'name']]) {
       await identity(student); await goto(path);
       const input = kind === 'coaching-profile' ? page.getByPlaceholder('e.g. Rohan Sharma', { exact: true }) : page.locator('input[name="' + field + '"]'); await input.fill('STAGE10 ' + kind + ' APPLICANT');
-      await page.getByRole('button', { name: 'Save application draft', exact: true }).click(); await page.getByText(/Application reference:/).waitFor();
+      await page.getByRole('button', { name: 'Save & Continue to Submit', exact: true }).click(); await page.getByText(/Application reference:/).waitFor();
       const id = new URL(page.url()).searchParams.get('application'); assert.ok(id);
       await page.reload({ waitUntil: 'domcontentloaded' }); await page.getByRole('button', { name: 'Save changes', exact: true }).waitFor();
       assert.equal(await input.inputValue(), 'STAGE10 ' + kind + ' APPLICANT');

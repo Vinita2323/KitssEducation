@@ -34,7 +34,7 @@ test('grouped dropdown settings (mocked HTTP, no database writes)', { skip: !exi
       } else {
         const parentRequest = url.searchParams.get('pageSize') === '100';
         if (parentRequest && parentFailure) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Choices temporarily unavailable' } } });
-        data = parentRequest && noParents ? [] : rows.filter(r => r.kind === url.searchParams.get('kind') && (!url.searchParams.get('status') || r.status === url.searchParams.get('status')) && (!url.searchParams.get('q') || r.label.includes(url.searchParams.get('q'))));
+        data = parentRequest && noParents ? [] : rows.filter(r => r.kind === url.searchParams.get('kind') && (!url.searchParams.get('parentId') || r.parentIds?.includes(url.searchParams.get('parentId'))) && (!url.searchParams.get('status') || r.status === url.searchParams.get('status')) && (!url.searchParams.get('q') || r.label.includes(url.searchParams.get('q'))));
         meta.total = data.length;
       }
     }
@@ -83,7 +83,11 @@ test('grouped dropdown settings (mocked HTTP, no database writes)', { skip: !exi
     await editor.getByRole('button', { name: 'Save board', exact: true }).click(); await editor.waitFor({ state: 'detached' });
     assert.deepEqual(writes.at(-1), { method: 'PATCH', path: '/admin/taxonomies/board-1', payload: { label: 'Renamed Board', status: 'active', sortOrder: 0, expectedRevision: 7 } });
     assert.equal(rows[0].key, 'legacy-board');
-    await pick('Classes'); await page.getByRole('button', { name: 'Edit Linked Classes' }).click();
+    await pick('Classes');
+    await page.getByRole('columnheader', { name: 'Board', exact: true }).waitFor();
+    await page.getByLabel('Filter by board', { exact: true }).selectOption('board-1');
+    await page.getByRole('row').filter({ hasText: 'Linked Classes' }).getByText('Renamed Board', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Edit Linked Classes' }).click();
     const childEditor = page.getByRole('dialog', { name: 'Edit class' });
     assert.equal(await childEditor.getByLabel('Board', { exact: true }).isDisabled(), true);
     await childEditor.getByRole('button', { name: 'Cancel', exact: true }).click();

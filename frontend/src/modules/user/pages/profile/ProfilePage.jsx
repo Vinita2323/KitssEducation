@@ -73,7 +73,11 @@ export const ProfilePage = () => {
   useEffect(() => {
     if (!showEditModal) return;
     let active = true;
-    collegeService.getTaxonomies('class', selectedBoardId).then(rows => { if (active) setClasses(rows); }).catch(() => { if (active) setChoicesError('Board and class choices could not be loaded. Your saved values are kept.'); });
+    collegeService.getTaxonomies('class', selectedBoardId).then(async rows => {
+      if (!active) return;
+      if (!rows.length && selectedBoardId) rows = await collegeService.getTaxonomies('class');
+      if (active) setClasses(rows);
+    }).catch(() => { if (active) setChoicesError('Board and class choices could not be loaded. Your saved values are kept.'); });
     return () => { active = false; };
   }, [showEditModal, selectedBoardId]);
   const boardOptions = withSaved(boards.map(b => b.label), editData.board);

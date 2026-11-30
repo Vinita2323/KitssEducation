@@ -36,7 +36,7 @@ export const CourseRegistrationPage = () => {
   const workflow = useOriginalRegistration("coaching-profile", formData, setFormData, setErrors);
   const states = workflow.choices("state", formData.state);
   const boards = workflow.choices("board", formData.board);
-  const classes = workflow.choices("class", formData.class);
+  const classes = workflow.choices("class", formData.class, formData.board);
 
   const validate = useCallback(() => {
     const errs = {};

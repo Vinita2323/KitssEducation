@@ -24,6 +24,8 @@ function choice(value, allowed) {
 }
 function literal(value) { return escapeRegex(text(value, 100)); }
 
+export const safeJobErrorCode = value => typeof value === 'string' && /^[A-Z0-9_]{2,50}$/.test(value) && !value.startsWith('PRIVATE_') ? value : null;
+
 export function createOperationsService(authService, { diagnostics } = {}) {
   const { User, AuditLog } = authService.models;
   const connection = User.db;
@@ -122,8 +124,8 @@ export function createOperationsService(authService, { diagnostics } = {}) {
       if (query.state) filter.state = choice(query.state, ['pending', 'leased', 'done', 'dead']);
       const collection = connection.collection('jobs');
       const total = await collection.countDocuments(filter);
-      const rows = await collection.find(filter, { projection: { kind: 1, state: 1, attempts: 1, availableAt: 1, leaseUntil: 1, createdAt: 1, updatedAt: 1 } }).sort({ createdAt: -1, _id: -1 }).skip((number - 1) * 20).limit(20).toArray();
-      return { data: rows.map(r => ({ ...r, id: String(r._id), _id: undefined })), meta: { page: number, total, pageSize: 20, totalPages: Math.max(1, Math.ceil(total / 20)) } };
+      const rows = await collection.find(filter, { projection: { kind: 1, state: 1, attempts: 1, availableAt: 1, leaseUntil: 1, createdAt: 1, updatedAt: 1, lastError: 1 } }).sort({ createdAt: -1, _id: -1 }).skip((number - 1) * 20).limit(20).toArray();
+      return { data: rows.map(r => ({ kind: r.kind, state: r.state, attempts: r.attempts, availableAt: r.availableAt, leaseUntil: r.leaseUntil, createdAt: r.createdAt, updatedAt: r.updatedAt, ...(safeJobErrorCode(r.lastError) ? { errorCode: safeJobErrorCode(r.lastError) } : {}), id: String(r._id) })), meta: { page: number, total, pageSize: 20, totalPages: Math.max(1, Math.ceil(total / 20)) } };
     },
     async overview(range = {}) {
       const count = (name, filter) => connection.collection(name).countDocuments(filter);

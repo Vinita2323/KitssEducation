@@ -4,6 +4,7 @@ import { createMaintenanceWorker } from '../src/utils/maintenance-worker.js';
 import { localDatabase, connectLocal } from '../src/modules/operations/local-recovery.js';
 import { retireLegacyIndexes } from '../src/utils/legacy-indexes.js';
 import { processorReadiness, scannerReadiness } from '../src/modules/operations/diagnostics.js';
+import { safeJobErrorCode } from '../src/modules/operations/operations.js';
 import { startServer } from '../src/server.js';
 import { testConfig, silentLogger } from './helpers.js';
 
@@ -67,4 +68,11 @@ test('local recovery connection failure closes resources and returns a safe oper
 
 test('malformed optional delivery gate is rejected by central configuration validation',async t=>{
   await assert.rejects(testConfig(t,{FIREBASE_PUSH_ENABLED:'invalid'}),{name:'ConfigurationError'});
+});
+
+test('safeJobErrorCode exposes only known uppercase machine codes and suppresses private payloads', () => {
+  assert.equal(safeJobErrorCode('PUSH_RETRY'), 'PUSH_RETRY');
+  assert.equal(safeJobErrorCode('RECIPIENT_INELIGIBLE'), 'RECIPIENT_INELIGIBLE');
+  assert.equal(safeJobErrorCode('PRIVATE_SECRET_TOKEN'), null);
+  assert.equal(safeJobErrorCode('Raw error stack trace'), null);
 });

@@ -252,14 +252,15 @@ export async function createAuthService({ models, config, mail, logger, now = ()
       const allowed = input.permissions ?? [];
       if (allowed.some(p => !grantsFor(auth.user).includes(p) || ['accounts.roles.manage', 'results.publish'].includes(p))) throw new AppError(422, 'INVALID_GRANTS', 'Invalid permission assignment');
       let user = await User.findOne({ emailNormalized: identifier });
+      const revivable = Boolean(user && user.status === 'archived' && user.roles.includes('admin') && !user.roles.includes('super_admin') && !user.emailVerifiedAt);
       if (!user) {
         try { user = await User.create({ publicId: `STAFF${randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`, name: input.name.trim(), emailNormalized: identifier, roles: ['admin'], permissions: allowed, status: 'pending', auditOutbox: [event('staff_invited', { ...ctx, actorId: auth.user.publicId })] }); }
         catch (error) { if (error.code === 11000) throw new AppError(409, 'IDENTITY_EXISTS', 'Invitation cannot be created'); throw error; }
       }
-      if (user.status !== 'pending' || !user.roles.includes('admin') || user.roles.includes('super_admin') || user.emailVerifiedAt) throw new AppError(409, 'IDENTITY_EXISTS', 'Invitation cannot be created');
+      if (!revivable && (user.status !== 'pending' || !user.roles.includes('admin') || user.roles.includes('super_admin') || user.emailVerifiedAt)) throw new AppError(409, 'IDENTITY_EXISTS', 'Invitation cannot be created');
       const token = opaque(); const item = challenge('invite', token);
-      const updated = await mutate({ _id: user._id, status: 'pending', passwordHash: { $exists: false }, $or: [{ 'challenges.invite.sentAt': { $exists: false } }, { 'challenges.invite.sentAt': { $lte: new Date(now().getTime() - config.auth.resendMs) } }] },
-        { $set: { 'challenges.invite': item, permissions: allowed } }, 'staff_invitation_issued', { ...ctx, actorId: auth.user.publicId });
+      const updated = await mutate({ _id: user._id, status: revivable ? 'archived' : 'pending', passwordHash: { $exists: false }, $or: [{ 'challenges.invite.sentAt': { $exists: false } }, { 'challenges.invite.sentAt': { $lte: new Date(now().getTime() - config.auth.resendMs) } }] },
+        { $set: { name: input.name.trim(), status: 'pending', 'challenges.invite': item, permissions: allowed } }, 'staff_invitation_issued', { ...ctx, actorId: auth.user.publicId });
       if (!updated) throw new AppError(409, 'INVITATION_PENDING', 'Invitation already pending or accepted; wait before resending');
       await deliver(updated, 'invite', token, item);
       return { id: updated.publicId, message: 'Invitation submitted to SMTP for delivery' };
@@ -275,7 +276,7 @@ export async function createAuthService({ models, config, mail, logger, now = ()
       const user = await mutate({ ...proofFilter('invite', challengeId, token), status: 'pending', roles: 'admin', passwordHash: { $exists: false } },
         { $set: { passwordHash, passwordChangedAt: now() }, $unset: { 'challenges.invite': 1 } }, 'staff_invitation_accepted', ctx);
       if (!user) return wrongProof('invite', challengeId);
-      return { message: 'Verify your email before signing in', challengeId: await sendOtp(user, 'verify', ctx) };
+      return { email: user.emailNormalized, message: 'Verify your email before signing in', challengeId: await sendOtp(user, 'verify', ctx) };
     },
     async bootstrap({ name, email: address, password, allowed }, ctx = {}) {
       if (allowed !== true) throw new AppError(403, 'BOOTSTRAP_DISABLED', 'Explicit operator approval is required');

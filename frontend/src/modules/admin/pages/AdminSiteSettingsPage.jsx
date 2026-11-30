@@ -30,19 +30,34 @@ export function AdminSiteSettingsPage() {
     const value = Object.fromEntries(policyParts.filter(k => business.value?.[k] !== undefined).map(k => [k, business.value[k]]));
     const saved = await authenticatedWrite('/admin/business-policies', { value: { ...value, ...part }, expectedRevision: business.revision, reason }, 'PATCH');
     setBusiness(saved);
-    // The save already succeeded; a failed refresh only means the next save asks for a reload.
-    await httpClient.request('/admin/franchise-policy').then(r => setFranchise(r.data), () => {});
+    try {
+      const latestFranchise = await httpClient.request('/admin/franchise-policy');
+      setFranchise(latestFranchise.data);
+    } catch {
+      setError('Settings saved, but the Franchise tab could not refresh automatically. Reload before editing Franchise.');
+    }
   };
-  const franchiseChanged = async record => { setFranchise(record); await httpClient.request('/admin/business-policies').then(r => setBusiness(r.data), () => {}); };
+  const franchiseChanged = async record => {
+    setFranchise(record);
+    try {
+      const latestBusiness = await httpClient.request('/admin/business-policies');
+      setBusiness(latestBusiness.data);
+    } catch {
+      setError('Franchise rules saved, but other policy tabs need a quick refresh before saving.');
+    }
+  };
 
   return <div className="space-y-5 text-[#0A1D3F]">
     <AdminPageHeader title="Site Settings" description="Your public details, registration and franchise rules, and payment settings." />
     <div className="admin-segmented" role="group" aria-label="Settings sections">{tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setParams(key === 'general' ? {} : { tab: key }, { replace: true })}>{label}</button>)}</div>
-    <div className="text-xs text-[#53647c]">
-      {tab === 'general' && 'Public contact details and the footer shown on every page.'}
-      {tab === 'registrations' && <>Registration fee amounts and open/close controls. Submitted applicant dossiers are reviewed in <Link to="/admin/registrations" className="underline font-semibold text-[#0A1D3F]">Registrations</Link>.</>}
-      {tab === 'franchise' && <>Franchise eligibility criteria, deposits, and terms. Submitted partner applications are processed in <Link to="/admin/franchise-requests" className="underline font-semibold text-[#0A1D3F]">Franchise Requests</Link>.</>}
-      {tab === 'payments' && <>Refund rules, receipt details and access exceptions. Student payments are tracked in <Link to="/admin/orders" className="underline font-semibold text-[#0A1D3F]">Orders / Payments</Link>.</>}
+    <div className="text-xs text-[#53647c] flex flex-wrap items-center justify-between gap-2">
+      <span>
+        {tab === 'general' && 'Public branding, contact details, and footer links shown on the student portal.'}
+        {tab === 'registrations' && <>Registration fees, open/close toggles, and required uploads. Review submissions in <Link to="/admin/registrations" className="underline font-semibold text-[#0A1D3F]">Registrations</Link>.</>}
+        {tab === 'franchise' && <>Franchise intake status, fees, and terms. Review partner requests in <Link to="/admin/franchise-requests" className="underline font-semibold text-[#0A1D3F]">Franchise Requests</Link>.</>}
+        {tab === 'payments' && <>Refund windows, seller receipt info, and access exceptions. Manage requests in <Link to="/admin/orders" className="underline font-semibold text-[#0A1D3F]">Orders / Payments</Link>, <Link to="/admin/refunds" className="underline font-semibold text-[#0A1D3F]">Refund review</Link>, and <Link to="/admin/access-requests" className="underline font-semibold text-[#0A1D3F]">Exceptional access</Link>.</>}
+      </span>
+      {tab !== 'general' && locked && <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 font-semibold text-amber-900">Owner only</span>}
     </div>
     {error && <p role="alert" className="text-red-700">{error} <button type="button" className="underline" onClick={() => load().catch(e => setError(e.message))}>Try again</button></p>}
     {/* Tabs stay mounted so unsaved edits survive switching between them. */}

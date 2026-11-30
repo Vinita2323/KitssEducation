@@ -12,7 +12,7 @@ test('dedicated staff management (mocked HTTP; no emails sent)', { skip: !exists
   t.after(async () => { await browser.close(); await server.close(); });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }); page.setDefaultTimeout(20000);
   const base = 'http://127.0.0.1:' + server.httpServer.address().port;
-  let manage = true;
+  let manage = true, requireReauth = false;
   const staff = { id: 'PENDING-STAFF', name: 'Pending Person', email: 'pending@example.invalid', roles: ['admin'], status: 'pending', permissions: ['books.read'], emailVerified: false, revision: 1, summary: { orders: 0, enrollments: 0, registrations: 0 } };
   const writes = [], queries = [], errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -21,9 +21,13 @@ test('dedicated staff management (mocked HTTP; no emails sent)', { skip: !exists
     if (!url.pathname.startsWith('/api/')) return route.continue();
     const path = url.pathname.slice('/api/v1'.length), method = route.request().method();
     let data = [], meta = { page: 1, total: 0, totalPages: 1 };
-    if (path === '/auth/me') data = { user: { id: 'OWNER', name: 'Owner', roles: ['admin'], status: 'active', permissions: ['accounts.read', 'books.read', 'dashboard.read', ...(manage ? ['accounts.roles.manage'] : [])] } };
+    if (path === '/auth/me') data = { user: { id: 'OWNER', name: 'Owner', email: 'owner@example.invalid', roles: ['admin'], status: 'active', permissions: ['accounts.read', 'books.read', 'dashboard.read', ...(manage ? ['accounts.roles.manage'] : [])] } };
     else if (path === '/auth/csrf') data = { csrfToken: 'mock-csrf' };
-    else if (path === '/admin/users/invitations' && method === 'POST') { writes.push({ method, input: route.request().postDataJSON(), csrf: route.request().headers()['x-csrf-token'] }); data = { id: staff.id, message: 'Invitation submitted to SMTP for delivery' }; }
+    else if (path === '/auth/login' && method === 'POST') { requireReauth = false; data = { user: { id: 'OWNER', name: 'Owner', email: 'owner@example.invalid', roles: ['admin'], status: 'active', permissions: ['accounts.read', 'books.read', 'dashboard.read', 'accounts.roles.manage'] } }; }
+    else if (path === '/admin/users/invitations' && method === 'POST') {
+      if (requireReauth) return route.fulfill({ status: 403, json: { error: { code: 'REAUTH_REQUIRED', message: 'Sign in again before changing staff access' }, requestId: 'staff-test' } });
+      writes.push({ method, input: route.request().postDataJSON(), csrf: route.request().headers()['x-csrf-token'] }); data = { id: staff.id, message: 'Invitation submitted to SMTP for delivery' };
+    }
     else if (path === '/admin/users/invitations/' + staff.id && method === 'DELETE') { writes.push({ method, csrf: route.request().headers()['x-csrf-token'] }); staff.status = 'archived'; data = { message: 'Invitation revoked or already unavailable' }; }
     else if (path === '/admin/users') { queries.push(url.searchParams.toString()); data = [staff].filter(s => !url.searchParams.get('status') || s.status === url.searchParams.get('status')); meta.total = data.length; }
     else if (path === '/admin/users/' + staff.id) data = staff;
@@ -57,6 +61,16 @@ test('dedicated staff management (mocked HTTP; no emails sent)', { skip: !exists
     await page.getByRole('status').filter({ hasText: 'Invitation submitted to SMTP' }).waitFor();
     assert.deepEqual(writes.at(-1).input, { name: staff.name, email: staff.email, permissions: ['books.read'] });
     assert.equal(writes.at(-1).csrf, 'mock-csrf');
+    // Typing a new email hides the previous person's Revoke invitation button and opens inline reauth when expired.
+    await page.getByLabel('Staff email', { exact: true }).fill('second@example.invalid');
+    assert.equal(await page.getByRole('button', { name: 'Revoke invitation', exact: true }).count(), 0);
+    requireReauth = true;
+    await page.getByRole('button', { name: 'Send invitation', exact: true }).click();
+    await page.getByRole('heading', { name: 'Confirm your password to continue', exact: true }).waitFor();
+    await page.getByRole('dialog').getByLabel('Password', { exact: true }).fill('owner-secret');
+    await page.getByRole('button', { name: 'Confirm & continue', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Invitation submitted to SMTP' }).waitFor();
+    assert.equal(writes.at(-1).input.email, 'second@example.invalid');
     await page.getByRole('button', { name: 'Revoke invitation', exact: true }).click();
     await page.getByRole('status').filter({ hasText: 'Invitation revoked' }).waitFor();
     assert.equal(writes.at(-1).method, 'DELETE');

@@ -275,7 +275,7 @@ test('Stage 8 real API/Mongo browser; synthetic source/mail only', {
     await page.getByLabel('Notification audience').selectOption('users');
     await page.getByLabel('Notification recipients').fill(String(student.user._id));
     await page.getByRole('button', {
-      name: 'Save notification draft',
+      name: 'Save draft',
       exact: true
     }).click();
     const tr = page.getByRole('row').filter({

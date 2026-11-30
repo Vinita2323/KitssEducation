@@ -58,13 +58,13 @@ test('Stage 6 existing UI real API and standalone MongoDB with explicitly isolat
   await t.test('captured payment and fulfillment are backend verified; order history/receipts and secure private bytes', async () => {
     action = 'captured'; await page.evaluate(() => { window.__fixtureAction = 'captured'; }); await page.getByRole('button', { name: /Pay .* Access Book/ }).click();
     await page.getByText('Test payment captured and fulfilled', { exact: true }).waitFor({ timeout: 45000 }); assert.equal(await f.models.BookEntitlement.countDocuments(), 1);
-    await goto('/orders'); await page.getByText(/Simulated Test Mode - captured; fulfillment: applied/).waitFor(); await page.getByRole('button', { name: 'View Receipt', exact: true }).click(); await page.getByText('Test Mode Order Details - Not a Tax Invoice', { exact: true }).waitFor();
+    await goto('/orders'); await page.getByText('Simulated Test Mode • Payment confirmed', { exact: true }).waitFor(); await page.getByText('Access: Ready', { exact: true }).waitFor(); await page.getByRole('button', { name: 'Receipt & Refund', exact: true }).click(); await page.getByText('Test Mode Order Details - Not a Tax Invoice', { exact: true }).waitFor();
     const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download Test Payment Receipt (JSON)', exact: true }).click(); assert.match((await download).suggestedFilename(), /test-receipt\.json$/);
     await goto('/my-books'); const link = page.getByRole('link', { name: 'Open secure PDF', exact: true }); await link.waitFor(); assert.equal(await link.getAttribute('href'), '/books/' + book.id + '/read');
   });
   await t.test('registration drafts persist and recover all safe form fields while submission and identity uploads remain blocked', async () => {
-    await goto('/register?type=teacher'); await page.getByRole('button', { name: 'Save application draft', exact: true }).waitFor();
-    const input = page.locator('input[name="fullName"]'); await input.fill('STAGE6_BROWSER_APPLICANT'); await page.getByRole('button', { name: 'Save application draft', exact: true }).click(); await page.getByText(/Application reference: STAGE6-APP/).waitFor();
+    await goto('/register?type=teacher'); await page.getByRole('button', { name: 'Save & Continue to Submit', exact: true }).waitFor();
+    const input = page.locator('input[name="fullName"]'); await input.fill('STAGE6_BROWSER_APPLICANT'); await page.getByRole('button', { name: 'Save & Continue to Submit', exact: true }).click(); await page.getByText(/Application reference: STAGE6-APP/).waitFor();
     const application = new URL(page.url()).searchParams.get('application'); assert.ok(application); await page.reload({ waitUntil: 'domcontentloaded' }); await page.getByRole('button', { name: 'Save changes', exact: true }).waitFor(); assert.equal(await input.inputValue(), 'STAGE6_BROWSER_APPLICANT');
     assert.equal((await f.models.RegistrationApplication.findById(application)).paymentState, 'blocked');
   });

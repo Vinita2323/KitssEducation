@@ -34,11 +34,28 @@ function problems(form) {
   return issues;
 }
 
-function KindCard({ title, saved, form, setForm, locked }) {
+function KindCard({ kind, title, saved, form, setForm, locked, defaultExpanded }) {
   const update = fields => setForm({ ...form, ...fields }), docs = form.documents, setDocs = documents => update({ documents });
   const [tone, label] = availability(saved), issues = problems(form);
-  return <AdminCard title={title} actions={<Status tone={tone}>{label}</Status>} aria-label={title + ' rules'}>
-    <fieldset disabled={locked} className="space-y-4">
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const feeLabel = form.feeRequired ? (form.rupees ? '₹' + form.rupees : 'Paid') : 'Free';
+  return <AdminCard
+    title={title}
+    actions={<div className="flex items-center gap-2">
+      <span className="text-xs text-[#53647c] hidden sm:inline">{feeLabel} · {docs.length} doc{docs.length === 1 ? '' : 's'}</span>
+      <Status tone={tone}>{label}</Status>
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(e => !e)} className="admin-btn admin-btn-ghost admin-btn-sm">
+        {expanded ? 'Collapse' : 'Configure'}
+      </button>
+    </div>}
+    aria-label={title + ' rules'}
+  >
+    {!expanded ? (
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#53647c]">
+        <span>{feeLabel} · {docs.length ? docs.length + ' required/optional document(s)' : 'No document uploads'}{kind === 'coaching-profile' ? ' · Profile application rules' : ''}</span>
+        <button type="button" className="underline font-semibold text-[#0A1D3F]" onClick={() => setExpanded(true)}>Edit settings</button>
+      </div>
+    ) : <fieldset disabled={locked} className="space-y-4">
       <Toggle checked={form.open} onChange={open => update({ open })} help={form.open ? 'Applicants can submit once you save. Opening confirms you have reviewed the fee and documents.' : 'Applicants cannot submit this registration.'}>Open for applications</Toggle>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
         <AdminField help="" className="block">Registration fee<AdminSelect aria-label={title + ' fee type'} value={form.feeRequired ? 'paid' : 'free'} onChange={e => update({ feeRequired: e.target.value === 'paid' })}><option value="free">Free</option><option value="paid">Paid</option></AdminSelect></AdminField>
@@ -94,7 +111,7 @@ function KindCard({ title, saved, form, setForm, locked }) {
       </fieldset>
       {issues.length > 0 && <ul className="text-sm text-red-700 list-disc pl-5">{issues.map(i => <li key={i}>{i}</li>)}</ul>}
       {saved && <p className="text-xs text-[#53647c]">{saved.feeRequired ? 'Saved fee: ' + rupeeText(saved.amountMinor ?? 0) : 'Saved fee: Free'} · {saved.documents?.length ? saved.documents.length + ' document(s)' : 'No documents'}</p>}
-    </fieldset>
+    </fieldset>}
   </AdminCard>;
 }
 
@@ -117,8 +134,8 @@ export function RegistrationSettings({ record, locked, save }) {
   return <form noValidate onSubmit={submit} className="space-y-5" aria-label="Registration rules">
     <p className="text-sm text-[#53647c]">Choose which registrations are open, what they cost and which documents applicants upload. Applicants sign in with a verified account, applicants under 18 may add a parent or guardian's consent, and staff review every application.</p>
     {locked && <p className="text-sm">Only the main administrator can change these rules.</p>}
-    {registrationKinds.map(([kind, title]) => <KindCard key={kind} title={title} saved={saved[kind]} form={forms[kind]} locked={locked || busy} setForm={value => setForms(f => ({ ...f, [kind]: value }))} />)}
+    {registrationKinds.map(([kind, title]) => <KindCard key={kind} kind={kind} title={title} saved={saved[kind]} form={forms[kind]} locked={locked || busy} defaultExpanded={kind !== 'coaching-profile' || isOpen(saved[kind]) || Boolean(saved[kind]?.feeRequired || saved[kind]?.documents?.length)} setForm={value => setForms(f => ({ ...f, [kind]: value }))} />)}
     {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}{message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
-    {!locked && <SaveBar reason={reason} setReason={setReason} label="Save registration rules" busy={busy} disabled={!changed.length} dirty={changed.length > 0} history={record.history} />}
+    {!locked && <SaveBar reason={reason} setReason={setReason} label="Save registration rules" busy={busy} disabled={!changed.length} dirty={changed.length > 0} history={record.history} reasonPresets={['Open / close registration', 'Registration fee updated', 'Updated document requirements']} />}
   </form>;
 }

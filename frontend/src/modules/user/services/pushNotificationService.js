@@ -43,6 +43,7 @@ export async function setupForegroundNotificationHandler(handler) {
 export const pushNotificationService = {
   isConfigured: isFirebaseConfigured,
   getPermission: getNotificationPermission,
+  hasRegisteredToken: () => Boolean(registeredToken),
   register: registerFCMToken,
   unregister: unregisterFCMToken,
   setupForegroundHandler: setupForegroundNotificationHandler,

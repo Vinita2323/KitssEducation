@@ -247,15 +247,35 @@ export class PaymentService {
     return { type: 'payment_receipt', label: doc.simulated ? 'SIMULATED TEST RECEIPT - NOT A TAX INVOICE' : 'RAZORPAY TEST MODE RECEIPT - NOT A TAX INVOICE', order: orderDTO(doc), capturedAt: doc.capturedAt, officialTaxInvoice: false, invoiceDraft: await this.business.invoiceDraft(doc, auth) };
   }
   async list(query, auth, admin = false) {
-    object(query, ['page', 'pageSize', 'status', 'type', 'sort', 'fulfillment', 'reconciliation']); const { page, pageSize } = pageInput(query);
+    object(query, admin ? ['page', 'pageSize', 'status', 'type', 'sort', 'fulfillment', 'reconciliation', 'q'] : ['page', 'pageSize', 'status', 'type', 'sort', 'fulfillment', 'reconciliation']); const { page, pageSize } = pageInput(query);
     const filter = admin ? {} : { userId: auth.user._id };
     if (query.status) { if (!['pending', 'authorized', 'captured', 'failed'].includes(query.status)) throw invalid('Invalid payment state'); if (query.status === 'failed') { filter.status = { $ne: 'captured' }; filter.$expr = { $eq: [{ $arrayElemAt: ['$attempts.status', -1] }, 'failed'] }; } else filter.status = query.status; }
     if (query.type) { if (!['book','course_plan','registration_fee','franchise_joining','franchise_renewal'].includes(query.type)) throw invalid('Unsupported product'); filter['product.kind'] = query.type; }
     if (query.fulfillment) { if (!['pending', 'applied', 'blocked'].includes(query.fulfillment)) throw invalid('Invalid fulfillment state'); filter['fulfillment.state'] = query.fulfillment; }
     if (query.reconciliation) { if (!['pending', 'leased', 'dead', 'done'].includes(query.reconciliation)) throw invalid('Invalid reconciliation state'); filter['reconcile.state'] = query.reconciliation; }
     if (query.sort && query.sort !== 'newest') throw invalid('Unsupported sort');
+    if (admin && typeof query.q === 'string' && query.q.trim()) {
+      const escaped = text(query.q, 120).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(escaped, 'i');
+      const matchedUsers = await this.authService.models.User.find({ $or: [{ name: pattern }, { emailNormalized: pattern }, { publicId: pattern }] }).select('_id').limit(100).lean();
+      filter.$or = [{ reference: pattern }, { 'product.title': pattern }, { providerOrderId: pattern }, { capturedPaymentId: pattern }, ...(matchedUsers.length ? [{ userId: { $in: matchedUsers.map(u => u._id) } }] : [])];
+    }
     const total = await this.models.Order.countDocuments(filter);
-    return { data: (await this.models.Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize)).map(orderDTO), meta: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) } };
+    const rows = await this.models.Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize);
+    let userById = new Map();
+    if (admin && rows.length) {
+      const users = await this.authService.models.User.find({ _id: { $in: [...new Set(rows.map(r => r.userId).filter(Boolean))] } }).select('name emailNormalized publicId').lean();
+      userById = new Map(users.map(u => [String(u._id), u]));
+    }
+    return {
+      data: rows.map(row => {
+        const dto = orderDTO(row);
+        if (!admin) return dto;
+        const owner = userById.get(String(row.userId));
+        return { ...dto, ...(owner ? { studentName: owner.name ?? null, studentEmail: owner.emailNormalized ?? null, studentPublicId: owner.publicId ?? null } : {}) };
+      }),
+      meta: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) }
+    };
   }
   async summary(query = {}) {
     const f = dashboardFilters(query), Order = this.models.Order, mode = this.provider.mode ?? 'test';

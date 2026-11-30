@@ -45,32 +45,8 @@ export const RegisterPage = () => {
 
   const registrationOptions = [
     {
-      id: "franchise",
-      title: "1. Franchise Form",
-      subtitle: "Institutional Partner",
-      description: "Apply as an independent or linked institution under the published franchise policy.",
-      icon: Building2,
-      badgeColor: "bg-amber-50 text-[#FF8A00] border-amber-200/80",
-      iconBg: "bg-amber-50 text-[#FF8A00] group-hover:bg-[#FF8A00] group-hover:text-white",
-      borderHover: "hover:border-[#FF8A00]",
-      btnBg: "bg-[#FF8A00] hover:bg-[#E67C00] text-white",
-      btnText: "Apply for Franchise"
-    },
-    {
-      id: "tuition",
-      title: "2. Tuition / Coaching Form",
-      subtitle: "Academy & Coaching",
-      description: "Register student profile for classroom, online and hybrid tuition batches.",
-      icon: Building,
-      badgeColor: "bg-blue-50 text-blue-700 border-blue-200/80",
-      iconBg: "bg-blue-50 text-blue-700 group-hover:bg-[#0A1D3F] group-hover:text-white",
-      borderHover: "hover:border-[#0A1D3F]",
-      btnBg: "bg-[#0A1D3F] hover:bg-[#133C8B] text-white",
-      btnText: "Coaching Registration"
-    },
-    {
       id: "study",
-      title: "3. Study Form",
+      title: "Student Study Application",
       subtitle: "Student Learning",
       description: "Send a study enquiry. KITSS will contact you and arrange the next steps.",
       icon: BookOpen,
@@ -81,8 +57,20 @@ export const RegisterPage = () => {
       btnText: "Student Registration"
     },
     {
+      id: "tuition",
+      title: "Tuition / Coaching Admission",
+      subtitle: "Academy & Coaching",
+      description: "Register student profile for classroom, online and hybrid tuition batches.",
+      icon: Building,
+      badgeColor: "bg-blue-50 text-blue-700 border-blue-200/80",
+      iconBg: "bg-blue-50 text-blue-700 group-hover:bg-[#0A1D3F] group-hover:text-white",
+      borderHover: "hover:border-[#0A1D3F]",
+      btnBg: "bg-[#0A1D3F] hover:bg-[#133C8B] text-white",
+      btnText: "Coaching Registration"
+    },
+    {
       id: "teacher",
-      title: "4. Teacher / Professor Form",
+      title: "Teacher / Professor Application",
       subtitle: "Faculty & Educator",
       description: "Apply as an educator. Teaching assignments and staff access require separate approval.",
       icon: GraduationCap,
@@ -91,6 +79,18 @@ export const RegisterPage = () => {
       borderHover: "hover:border-indigo-500",
       btnBg: "bg-indigo-600 hover:bg-indigo-700 text-white",
       btnText: "Apply as Educator"
+    },
+    {
+      id: "franchise",
+      title: "Institutional Franchise Partner",
+      subtitle: "Institutional Partner",
+      description: "Apply as an independent or linked institution under the published franchise policy.",
+      icon: Building2,
+      badgeColor: "bg-amber-50 text-[#FF8A00] border-amber-200/80",
+      iconBg: "bg-amber-50 text-[#FF8A00] group-hover:bg-[#FF8A00] group-hover:text-white",
+      borderHover: "hover:border-[#FF8A00]",
+      btnBg: "bg-[#FF8A00] hover:bg-[#E67C00] text-white",
+      btnText: "Apply for Franchise"
     }
   ];
 

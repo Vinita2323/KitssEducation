@@ -31,7 +31,7 @@ export const NotificationsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(''), [page, setPage] = useState(1), [meta, setMeta] = useState(null), [busy, setBusy] = useState(false);
   const [pushStatus, setPushStatus] = useState(() => pushNotificationService.getPermission());
-  const [pushBusy, setPushBusy] = useState(false), [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false), [pushEnabled, setPushEnabled] = useState(() => pushNotificationService.hasRegisteredToken());
   const handleEnablePush = async () => {
     setPushBusy(true); setError('');
     try { await pushNotificationService.register(); setPushEnabled(true); setPushStatus(pushNotificationService.getPermission()); showSuccess('Push enabled for this session'); }
@@ -55,7 +55,6 @@ export const NotificationsPage = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-3 sm:space-y-4 pt-1 sm:pt-2">
       {error && <p role="alert" className="border rounded-xl bg-amber-50 p-3">{error}</p>}
-      <Pagination meta={meta} onChange={setPage} loading={loading || busy} />
       {/* 1. Simple Clean Header */}
       <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2.5">
@@ -182,6 +181,7 @@ export const NotificationsPage = () => {
           })}
         </div>
       )}
+      <Pagination meta={meta} onChange={setPage} loading={loading || busy} />
     </div>
   );
 };

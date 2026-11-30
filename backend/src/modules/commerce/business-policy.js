@@ -292,7 +292,8 @@ export function createBusinessPolicyService(commerce) {
       object(input, ['userId', 'kind', 'resourceId', 'expiresAt', 'reason', 'idempotencyKey'], ['userId', 'kind', 'resourceId', 'expiresAt', 'reason', 'idempotencyKey']); key(input.idempotencyKey);
       if (!['book', 'course'].includes(input.kind)) throw invalid('Invalid access kind');
       const expiresAt = date(input.expiresAt), reason = text(input.reason, 2000); if (expiresAt <= now() || !reason.trim()) throw invalid('Future expiry and mandatory reason required');
-      const target = await authService.models.User.findOne(/^[a-f0-9]{24}$/i.test(input.userId) ? { _id: id(input.userId) } : { publicId: text(input.userId, 100) });
+      const rawUser = text(input.userId, 320).trim();
+      const target = await authService.models.User.findOne(/^[a-f0-9]{24}$/i.test(rawUser) ? { _id: id(rawUser) } : rawUser.includes('@') ? { emailNormalized: rawUser.toLowerCase() } : { publicId: rawUser });
       if (!target) throw missing(); commerce.eligible({ user: target });
       const resource = input.kind === 'book' ? await publishing.models.Book.exists({ _id: id(input.resourceId), status: 'published' }) : await commerce.learning.models.Course.exists({ _id: id(input.resourceId), status: 'published' });
       if (!resource) throw missing();

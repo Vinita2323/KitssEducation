@@ -8,8 +8,19 @@ import { same } from './settingsFormat';
 // Internal pages a footer link may open; mirrors the server's approved route list.
 const pages = [['/home', 'Home'], ['/about', 'About'], ['/categories', 'Categories'], ['/colleges', 'Colleges'], ['/books', 'Books'], ['/coaching', 'Coaching'], ['/results', 'Results']];
 const groups = [
-  ['support', 'Contact details', 'Shown to visitors who need help.', [['email', 'Support email', 'email'], ['phone', 'Support phone', 'tel'], ['address', 'Office address'], ['hours', 'Support hours']]],
-  ['footer', 'Footer', 'Shown at the bottom of every public page. The copyright line is added automatically.', [['description', 'Footer description', 'textarea']]],
+  ['support', 'Contact details', 'Shown to visitors who need help.', [
+    ['email', 'Support email', 'email', 'support@kitsseducation.com'],
+    ['phone', 'Support phone', 'tel', '+91 98765 43210'],
+    ['address', 'Office address', 'text', 'Campus / office address'],
+    ['hours', 'Support hours', 'text', 'Mon–Sat, 9:00 AM – 6:00 PM'],
+  ]],
+  ['brand', 'Portal brand', 'Shown in the student portal header and footer.', [
+    ['name', 'Brand name', 'text', 'KITSS EDUCATION'],
+    ['tagline', 'Tagline', 'text', 'Learn Today, Lead Tomorrow'],
+  ]],
+  ['footer', 'Footer', 'Shown at the bottom of every public page. The copyright line is added automatically.', [
+    ['description', 'Footer description', 'textarea', 'Short summary shown in the footer...'],
+  ]],
 ];
 
 function FooterLinks({ links, onChange }) {
@@ -42,12 +53,16 @@ function Group({ group, title, intro, fields, row, canWrite, onSaved }) {
   };
   return <AdminCard title={title}><form onSubmit={save} className="space-y-3" aria-label={title + ' settings'}><p className="text-sm text-[#53647c]">{intro}</p>
     <fieldset disabled={busy || !canWrite} className="space-y-3">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{fields.map(([key, label, type]) => <AdminField key={key} help="" className={type === 'textarea' ? 'block md:col-span-2' : 'block'}>{label}{type === 'textarea'
-        ? <AdminTextarea aria-label={label} rows={3} maxLength={1000} value={form[key] ?? ''} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />
-        : <AdminInput aria-label={label} type={type ?? 'text'} maxLength={1000} value={form[key] ?? ''} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />}</AdminField>)}</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{fields.map(([key, label, type, placeholder]) => <AdminField key={key} help="" className={type === 'textarea' ? 'block md:col-span-2' : 'block'}>{label}{type === 'textarea'
+        ? <AdminTextarea aria-label={label} placeholder={placeholder} rows={3} maxLength={1000} value={form[key] ?? ''} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />
+        : <AdminInput aria-label={label} placeholder={placeholder} type={type ?? 'text'} maxLength={1000} value={form[key] ?? ''} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />}</AdminField>)}</div>
       {group === 'footer' && <FooterLinks links={form.links ?? []} onChange={links => setForm(f => ({ ...f, links }))} />}
       {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}{message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
-      <div className="flex items-center gap-3"><button className="admin-btn admin-btn-primary" disabled={busy || !dirty}>Save {title.toLowerCase()}</button>{dirty && <span className="text-sm text-amber-800">Unsaved changes</span>}</div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="admin-btn admin-btn-primary" disabled={busy || !dirty}>Save {title.toLowerCase()}</button>
+        {dirty && <button type="button" className="admin-btn admin-btn-ghost admin-btn-sm" disabled={busy} onClick={() => setForm(saved)}>Discard changes</button>}
+        {dirty && <span className="text-sm text-amber-800">Unsaved changes</span>}
+      </div>
     </fieldset></form></AdminCard>;
 }
 

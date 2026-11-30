@@ -12,19 +12,30 @@ export function Notice({ tone = 'info', children }) {
 }
 
 // Shared footer for policy forms: a required change reason, the save action and the change history.
-export function SaveBar({ reason, setReason, label, busy, disabled, dirty, history = [], extra }) {
+const defaultPresets = ['Policy update', 'Fee adjustment', 'Intake status changed'];
+export function SaveBar({ reason, setReason, label, busy, disabled, dirty, history = [], extra, reasonPresets = defaultPresets }) {
   return <div className="space-y-3 border-t border-[#e1e7f0] pt-4">
-    <AdminField className="block" help={reasonPrompt}>
-      Reason for this change
-      <AdminTextarea
-        aria-label="Reason for this change"
-        placeholder="Briefly state what you changed and why (required to save changes)..."
-        rows={2}
-        maxLength={500}
-        value={reason}
-        onChange={e => setReason(e.target.value)}
-      />
-    </AdminField>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-[#53647c] mr-1">Quick reasons:</span>
+        {reasonPresets.map(preset => (
+          <button key={preset} type="button" onClick={() => setReason(preset)} className="rounded-full border border-[#cbd6e5] bg-white px-2.5 py-0.5 text-xs text-[#0A1D3F] hover:bg-[#eef4fb] transition">
+            {preset}
+          </button>
+        ))}
+      </div>
+      <AdminField className="block" help={reasonPrompt}>
+        Reason for this change
+        <AdminTextarea
+          aria-label="Reason for this change"
+          placeholder="Briefly state what you changed and why (required to save changes)..."
+          rows={2}
+          maxLength={500}
+          value={reason}
+          onChange={e => setReason(e.target.value)}
+        />
+      </AdminField>
+    </div>
     <div className="flex flex-wrap items-center gap-3">
       <button
         type="submit"

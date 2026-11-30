@@ -71,8 +71,11 @@ function resolveAdminRoute(item) {
     return '/admin/applications';
   }
 
-  // 4. Orders, payments & refunds
-  if (rawLink.includes('order') || title.includes('payment') || title.includes('refund') || msg.includes('refund') || msg.includes('order')) {
+  // 4. Refunds vs Orders / payments
+  if (rawLink.includes('refund') || title.includes('refund') || msg.includes('refund')) {
+    return '/admin/refunds';
+  }
+  if (rawLink.includes('order') || title.includes('payment') || msg.includes('order')) {
     return '/admin/orders';
   }
 

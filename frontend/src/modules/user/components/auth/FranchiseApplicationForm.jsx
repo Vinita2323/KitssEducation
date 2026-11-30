@@ -14,7 +14,6 @@ import {
   RefreshCw,
   X,
   Building2,
-  Clock,
   RotateCcw,
   Check,
   Loader2
@@ -672,6 +671,20 @@ export function FranchiseApplicationForm({ onBack }) {
         </div>
       )}
 
+      {/* Early Account Notice for Unverified Guests */}
+      {editable && !verified && step < 4 && (
+        <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-2 text-xs text-amber-900">
+          <span>A verified KITSS account is needed before saving documents or submitting.</span>
+          <button
+            type="button"
+            onClick={() => setStep(4)}
+            className="font-bold text-[#0A1D3F] underline shrink-0 cursor-pointer"
+          >
+            Sign in / Verify
+          </button>
+        </div>
+      )}
+
       {/* Stepper Navigation */}
       {editable && (row || policy.acceptingApplications !== false) && (
         <nav aria-label="Franchise registration steps">
@@ -756,12 +769,16 @@ export function FranchiseApplicationForm({ onBack }) {
         <div className="space-y-6 pt-2">
           {approvedPolicy ? (
             <>
-              {/* Step 5 Intro Banner */}
+          {/* Step 5 Intro Banner */}
           <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0A1D3F]">
             <div>
-              <span className="font-bold text-sm block">Step 5: Review & Supporting Documents</span>
+              <span className="font-bold text-sm block">
+                {editable ? 'Step 5: Review & Supporting Documents' : 'Application Status & Activation'}
+              </span>
               <span className="text-slate-500">
-                Attach your required documents and accept the franchise agreement to submit.
+                {editable
+                  ? 'Attach your required documents and accept the franchise agreement to submit.'
+                  : 'Track review updates, activate approval, and manage your institutional renewal.'}
               </span>
             </div>
             <div className="text-right text-[11px] font-semibold text-slate-600">
@@ -1091,42 +1108,6 @@ export function FranchiseApplicationForm({ onBack }) {
             </div>
           )}
 
-          {/* Under Review Card at Bottom */}
-          {!editable && row && row.status === 'under_review' && (
-            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 text-center space-y-4 shadow-xs">
-              <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mx-auto">
-                <Clock className="w-7 h-7" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base font-bold text-[#0A1D3F]">Application Under Review</h3>
-                <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                  KITSS administrators are actively verifying your institution details and credentials.
-                </p>
-                <p className="text-xs text-slate-500 font-mono">
-                  Reference: <span className="font-bold text-slate-800">{row.reference}</span>
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => run(refresh)}
-                  className="py-2.5 px-4 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-800 font-semibold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
-                  <span>Refresh Status</span>
-                </button>
-                <Link
-                  to="/my-applications"
-                  className="py-2.5 px-5 rounded-xl bg-[#0A1D3F] hover:bg-[#07152d] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span>Go to My Applications</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          )}
-
           {/* Approved Affiliation Activation Callout */}
           {approvedPolicy && row?.status === 'approved' && !row.activatedAt && (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-3">
@@ -1153,7 +1134,7 @@ export function FranchiseApplicationForm({ onBack }) {
                 }
                 className="py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
               >
-                {policy.joining.amountMinor > 0 ? 'Pay joining fee (Test Mode)' : 'Activate free affiliation'}
+                {policy.joining.amountMinor > 0 ? `Pay joining fee (₹${(policy.joining.amountMinor / 100).toFixed(2)})` : 'Activate free affiliation'}
               </button>
             </div>
           )}
@@ -1204,7 +1185,7 @@ export function FranchiseApplicationForm({ onBack }) {
                 }
                 className="py-2 px-4 rounded-xl bg-[#0A1D3F] hover:bg-[#133C8B] text-white text-xs font-semibold transition cursor-pointer"
               >
-                {config.policy.renewal.amountMinor > 0 ? 'Pay renewal fee (Test Mode)' : 'Renew without payment'}
+                {config.policy.renewal.amountMinor > 0 ? `Pay renewal fee (₹${(config.policy.renewal.amountMinor / 100).toFixed(2)})` : 'Renew without payment'}
               </button>
             </section>
           )}
