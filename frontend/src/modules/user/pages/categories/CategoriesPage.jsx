@@ -53,7 +53,7 @@ export const CategoriesPage = () => {
       className="space-y-4 max-w-4xl mx-auto pb-8"
     >
       {categoryError && <p role="status">Published category information is unavailable.</p>}
-      {categoryContent.sections?.length > 0 && <PublishedSections sections={categoryContent.sections} />}
+      {!Array.isArray(categoryContent.categoryCards) && categoryContent.sections?.length > 0 && <PublishedSections sections={categoryContent.sections} />}
       {/* Header & Search Bar */}
       <div className="space-y-3">
         <div>

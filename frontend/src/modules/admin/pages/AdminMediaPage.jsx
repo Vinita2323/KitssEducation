@@ -10,12 +10,23 @@ import { useDebouncedValue } from '../../../shared/ui/useDebouncedValue';
 import { Image as ImageIcon, Loader2, RefreshCw, Search, UploadCloud } from 'lucide-react';
 import { AdminCard, AdminEmpty, AdminMeta, AdminPageHeader, AdminStatus, AdminTable, AdminToolbar } from '../components/AdminUI';
 
-const PURPOSES = ['franchise_document', 'lesson_video', 'lesson_document', 'course_thumbnail', 'book_cover', 'book_full', 'book_preview', 'banner', 'faculty', 'cms'];
+const PURPOSES = ['book_cover', 'book_full', 'book_preview', 'course_thumbnail', 'lesson_video', 'lesson_document', 'banner', 'faculty', 'cms'];
 const acceptFor = purpose =>
   purpose === 'lesson_video' ? '.mp4,video/mp4'
-    : purpose === 'franchise_document' ? '.pdf,.png,.jpg,.jpeg'
     : (purpose.startsWith('book_') && purpose !== 'book_cover') || purpose === 'lesson_document' ? '.pdf'
     : '.png,.jpg,.jpeg,.webp';
+
+const kindLabels = {
+  Book: 'Book',
+  Banner: 'Banner',
+  FacultyProfile: 'Faculty',
+  PageContent: 'Page',
+  Course: 'Course',
+  Lesson: 'Lesson',
+  AdmissionApplication: 'Application',
+  FranchiseApplication: 'Franchise',
+  ExamRecord: 'Result',
+};
 
 const formatBytes = bytes => {
   if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes || 0} B`;
@@ -39,6 +50,7 @@ export function AdminMediaPage() {
     setBusy(true);
     contentService.adminList('/admin/media', {
       page,
+      includeRefs: '1',
       ...(status ? { status } : {}),
       ...(filterPurpose ? { purpose: filterPurpose } : {}),
       ...(debouncedSearch.trim() ? { q: debouncedSearch.trim() } : {}),
@@ -102,59 +114,10 @@ export function AdminMediaPage() {
               : scanner
               ? 'The virus scanner is offline. New uploads stay private until it is running again; rescans are paused until then.'
               : 'File security checks are unavailable. Uploads stay private and cannot be used until they pass a scan. Contact your site administrator.'}{' '}
-            Application documents remain private and follow their access rules.
+            Catalog and CMS files only; registration, franchise, and result import files live in their own review sections.
           </>
         }
       />
-
-      {can('media.write') && (
-        <AdminCard title="Upload a file">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] items-end">
-            <AdminField className="block text-xs">
-              Upload purpose
-              <AdminSelect
-                aria-label="Media purpose"
-                className="p-2.5 border border-[#E2E8F0] rounded-xl bg-white w-full mt-1"
-                value={uploadPurpose}
-                onChange={e => setUploadPurpose(e.target.value)}
-              >
-                {PURPOSES.map(p => (
-                  <option key={p} value={p}>{statusLabel(p)}</option>
-                ))}
-              </AdminSelect>
-            </AdminField>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]">
-              <div className="text-xs space-y-0.5">
-                <p className="font-semibold text-[#0A1D3F]">
-                  Upload {statusLabel(uploadPurpose)} file
-                </p>
-                <p className="text-[#64748B]">
-                  {uploading ? uploadProgress : `Accepted formats: ${acceptFor(uploadPurpose)}`}
-                </p>
-              </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                aria-label="Upload media file"
-                accept={acceptFor(uploadPurpose)}
-                className="hidden"
-                disabled={uploading}
-                onChange={e => handleUpload(e.target.files?.[0])}
-              />
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileInputRef.current?.click()}
-                className="admin-btn admin-btn-primary inline-flex items-center gap-2 cursor-pointer"
-              >
-                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4 text-[#FF8A00]" />}
-                <span>{uploading ? 'Uploading...' : 'Choose & Upload File'}</span>
-              </button>
-            </div>
-          </div>
-        </AdminCard>
-      )}
 
       <AdminToolbar>
         <div className="relative flex-1 min-w-[200px]">
@@ -183,7 +146,7 @@ export function AdminMediaPage() {
           onChange={e => { setStatus(e.target.value); setPage(1); }}
           className="p-2 border rounded-xl"
         >
-          <option value="">All states</option>
+          <option value="">All active states</option>
           {['quarantined', 'ready', 'deleting', 'deleted', 'failed'].map(s => (
             <option key={s} value={s}>{statusLabel(s)}</option>
           ))}
@@ -200,7 +163,7 @@ export function AdminMediaPage() {
         <table className="w-full text-sm">
           <thead>
             <tr>
-              {['Preview / Name', 'Purpose & Size', 'State / Scan', 'Actions'].map(t => (
+              {['Preview / Name', 'Purpose & Size', 'State / Usage', 'Actions'].map(t => (
                 <th key={t} className="p-3 text-left">{t}</th>
               ))}
             </tr>
@@ -208,6 +171,13 @@ export function AdminMediaPage() {
           <tbody>
             {rows.map(row => {
               const isImageReady = row.status === 'ready' && row.mime?.startsWith('image/');
+              const isReferenced = row.inUse === true;
+              const usageText = isReferenced
+                ? `In use (${(row.referenceKinds ?? []).map(k => kindLabels[k] || k).join(', ') || `${row.referenceCount || 1} link`})`
+                : row.inUse === false && !['deleted', 'failed'].includes(row.status)
+                ? 'Unused'
+                : null;
+              const cannotDelete = busy || !can('media.write') || ['deleted', 'failed'].includes(row.status) || isReferenced;
               return (
                 <tr key={row.id}>
                   <td>
@@ -224,7 +194,7 @@ export function AdminMediaPage() {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="font-semibold break-words text-[#0A1D3F]">{row.originalName}</p>
+                        <p className="font-semibold break-words [overflow-wrap:anywhere] text-[#0A1D3F]">{row.originalName}</p>
                         <p className="admin-meta font-mono text-[11px]" title={row.id}>{row.id.slice(-8)}</p>
                       </div>
                     </div>
@@ -236,7 +206,12 @@ export function AdminMediaPage() {
                   <td>
                     <div className="flex flex-wrap gap-1.5">
                       <AdminStatus value={row.status} />
-                      <AdminStatus value={row.scan.status} />
+                      {row.scan?.status && <AdminStatus value={row.scan.status} />}
+                      {usageText && (
+                        <AdminStatus tone={isReferenced ? 'neutral' : 'warning'} value={isReferenced ? 'in_use' : 'unused'}>
+                          {usageText}
+                        </AdminStatus>
+                      )}
                     </div>
                   </td>
                   <td>
@@ -263,14 +238,15 @@ export function AdminMediaPage() {
                       )}
                       <button
                         className="admin-btn admin-btn-danger admin-btn-sm"
-                        disabled={busy || !can('media.write') || ['deleted', 'failed'].includes(row.status)}
+                        disabled={cannotDelete}
+                        title={isReferenced ? 'Detach this file from published or draft content before deleting.' : undefined}
                         onClick={() => {
-                          if (confirm('Delete unreferenced media? Referenced files are protected.')) {
+                          if (confirm('Delete this unused media file permanently?')) {
                             mutate(() => authenticatedWrite('/media/' + row.id, { expectedRevision: row.revision }, 'DELETE'), 'Media deleted.');
                           }
                         }}
                       >
-                        Delete unreferenced
+                        {isReferenced ? 'In use' : 'Delete'}
                       </button>
                     </div>
                   </td>
@@ -282,6 +258,51 @@ export function AdminMediaPage() {
         {!rows.length && !busy && <AdminEmpty icon={ImageIcon}><p>No media records.</p></AdminEmpty>}
       </AdminTable>
       <Pagination meta={meta} onChange={setPage} loading={busy} />
+
+      {can('media.write') && (
+        <AdminCard title="Upload directly to library">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3 justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1 min-w-0">
+              <AdminField className="block text-xs sm:w-64">
+                Upload purpose
+                <AdminSelect
+                  aria-label="Media purpose"
+                  className="p-2 border border-[#E2E8F0] rounded-xl bg-white w-full mt-1"
+                  value={uploadPurpose}
+                  onChange={e => setUploadPurpose(e.target.value)}
+                >
+                  {PURPOSES.map(p => (
+                    <option key={p} value={p}>{statusLabel(p)}</option>
+                  ))}
+                </AdminSelect>
+              </AdminField>
+              <p className="text-xs text-[#64748B] pb-1">
+                {uploading ? uploadProgress : `Accepted: ${acceptFor(uploadPurpose)}. Tip: you can also upload directly inside Books, Coaching, and Content editors.`}
+              </p>
+            </div>
+            <div className="shrink-0">
+              <input
+                ref={fileInputRef}
+                type="file"
+                aria-label="Upload media file"
+                accept={acceptFor(uploadPurpose)}
+                className="hidden"
+                disabled={uploading}
+                onChange={e => handleUpload(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="admin-btn admin-btn-secondary inline-flex items-center gap-2 cursor-pointer"
+              >
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4 text-[#FF8A00]" />}
+                <span>{uploading ? 'Uploading...' : 'Choose & Upload File'}</span>
+              </button>
+            </div>
+          </div>
+        </AdminCard>
+      )}
     </div>
   );
 }
