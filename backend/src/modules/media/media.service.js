@@ -170,6 +170,42 @@ export function createMediaService({ models, storage, coordination, config, auth
         await storage.delete({key:current.key});await coordination.update(Media,current,{status:'deleted'},current.revision,'media_deleted_retry',{actorId:'system'});
       });
     },
-    async list(query = {}, auth) { object(query, ['page', 'pageSize', 'status', 'purpose', 'q']); const page = Number(query.page ?? 1), pageSize = Number(query.pageSize ?? 20); if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) throw invalid('Invalid pagination'); const filter = grantsFor(auth?.user ?? {roles:[],permissions:[]}).includes('registrations.documents.review') ? {} : { purpose: { $ne: 'registration_document' } }; if (query.status) { if (!['staged', 'quarantined', 'ready', 'deleting', 'deleted', 'failed'].includes(query.status)) throw invalid('Invalid media status'); filter.status = query.status; } if (query.purpose) { if (!purposes[query.purpose]) throw invalid('Invalid purpose'); if (query.purpose === 'registration_document' && !grantsFor(auth?.user ?? {roles:[],permissions:[]}).includes('registrations.documents.review')) throw missing(); filter.purpose = query.purpose; } if (typeof query.q === 'string' && query.q.trim()) { filter.originalName = new RegExp(escapeRegex(query.q.trim().slice(0, 100)), 'i'); } const total = await Media.countDocuments(filter); return { data: (await Media.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize)).map(cleanDTO), meta: { total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) }, scannerConfigured: scanner.configured, scannerAvailable: scanner.configured && (typeof scanner.ready === 'function' ? await scanner.ready() : true) }; },
+    async list(query = {}, auth) {
+      object(query, ['page', 'pageSize', 'status', 'purpose', 'q', 'includeRefs']);
+      const page = Number(query.page ?? 1), pageSize = Number(query.pageSize ?? 20);
+      if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) throw invalid('Invalid pagination');
+      if (query.includeRefs !== undefined && !['0', '1', 'true', 'false'].includes(query.includeRefs)) throw invalid('Invalid includeRefs option');
+      const canReviewRegistrations = grantsFor(auth?.user ?? { roles: [], permissions: [] }).includes('registrations.documents.review');
+      // Submission and import files belong to their dedicated review/import workflows; omit them from the general media library unless filtered explicitly.
+      const privateLibraryExcluded = ['registration_document', 'franchise_document', 'result_import'];
+      const filter = { purpose: { $nin: privateLibraryExcluded }, status: { $nin: ['deleted', 'failed'] } };
+      if (query.status) {
+        if (!['staged', 'quarantined', 'ready', 'deleting', 'deleted', 'failed'].includes(query.status)) throw invalid('Invalid media status');
+        filter.status = query.status;
+      }
+      if (query.purpose) {
+        if (!purposes[query.purpose]) throw invalid('Invalid purpose');
+        if (query.purpose === 'registration_document' && !canReviewRegistrations) throw missing();
+        filter.purpose = query.purpose;
+      }
+      if (typeof query.q === 'string' && query.q.trim()) {
+        filter.originalName = new RegExp(escapeRegex(query.q.trim().slice(0, 100)), 'i');
+      }
+      const total = await Media.countDocuments(filter);
+      const docs = await Media.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize);
+      const withRefs = query.includeRefs === '1' || query.includeRefs === 'true';
+      const data = withRefs ? await Promise.all(docs.map(async doc => {
+        const base = cleanDTO(doc);
+        if (['deleted', 'failed'].includes(doc.status)) return { ...base, inUse: false, referenceCount: 0, referenceKinds: [] };
+        const refs = await references(String(doc._id));
+        return { ...base, inUse: refs.length > 0, referenceCount: refs.length, referenceKinds: [...new Set(refs.map(r => r.kind))] };
+      })) : docs.map(cleanDTO);
+      return {
+        data,
+        meta: { total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
+        scannerConfigured: scanner.configured,
+        scannerAvailable: scanner.configured && (typeof scanner.ready === 'function' ? await scanner.ready() : true)
+      };
+    },
   }; return service;
 }

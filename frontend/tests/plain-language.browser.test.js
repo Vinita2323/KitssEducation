@@ -36,6 +36,35 @@ test('plain-language notices keep existing restrictions and filter values (mocke
     assert.equal(await selector.inputValue(), 'quarantined');
     assert.equal(await selector.locator('option[value="quarantined"]').textContent(), 'Awaiting security check');
     assert.equal(await page.getByRole('button', { name: 'Upload Media file', exact: true }).count(), 0, 'No upload rights added');
+    assert.equal(await page.getByLabel('Filter by purpose', { exact: true }).locator('option[value="franchise_document"]').count(), 0);
+  });
+  await t.test('media library shows usage status, protects linked files, and omits submission docs from upload choices', async () => {
+    const mediaRows = [
+      { id: '507f1f77bcf86cd799439011', originalName: 'linked-cover.png', purpose: 'book_cover', mime: 'image/png', bytes: 2048, status: 'ready', scan: { status: 'clean' }, revision: 1, inUse: true, referenceCount: 1, referenceKinds: ['Book'] },
+      { id: '507f1f77bcf86cd799439012', originalName: 'unused-banner.png', purpose: 'banner', mime: 'image/png', bytes: 1024, status: 'ready', scan: { status: 'clean' }, revision: 1, inUse: false, referenceCount: 0, referenceKinds: [] },
+    ];
+    const override = async route => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/v1/auth/me') return route.fulfill({ json: { data: { user: { id: 'editor', name: 'Editor', roles: ['admin'], status: 'active', emailVerified: true, permissions: ['media.read', 'media.write'] } } } });
+      if (url.pathname === '/api/v1/admin/media') {
+        assert.equal(url.searchParams.get('includeRefs'), '1');
+        return route.fulfill({ json: { data: mediaRows, meta: { page: 1, total: 2, totalPages: 1 }, scannerConfigured: true, scannerAvailable: true } });
+      }
+      return route.fallback();
+    };
+    await page.route('**/api/v1/**', override);
+    try {
+      await go('/admin/media');
+      const linkedRow = page.getByRole('row').filter({ hasText: 'linked-cover.png' });
+      await linkedRow.getByText('In use (Book)', { exact: true }).waitFor();
+      assert.equal(await linkedRow.getByRole('button', { name: 'In use', exact: true }).isDisabled(), true);
+      const unusedRow = page.getByRole('row').filter({ hasText: 'unused-banner.png' });
+      await unusedRow.getByText('Unused', { exact: true }).waitFor();
+      assert.equal(await unusedRow.getByRole('button', { name: 'Delete', exact: true }).isEnabled(), true);
+      assert.equal(await page.getByLabel('Media purpose', { exact: true }).locator('option[value="franchise_document"]').count(), 0);
+    } finally {
+      await page.unroute('**/api/v1/**', override);
+    }
   });
   await t.test('payment filters keep raw query values and show Test Mode', async () => {
     await go('/admin/orders');

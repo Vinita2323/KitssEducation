@@ -84,6 +84,15 @@ test('Stage 5 real standalone publishing/media APIs in fresh isolated MongoDB', 
     book=(await api('/admin/books/'+book.id+'/publish',{method:'POST',data:{expectedRevision:book.revision,publish:true}})).body.data;
     assert.equal((await api('/media/'+cover.id,{method:'DELETE',data:{expectedRevision:cover.revision}})).status,204);
     assert.equal((await api('/media/'+cover.id+'/content')).status,404);
+    const library = await api('/admin/media?includeRefs=1');
+    assert.equal(library.status, 200);
+    assert.equal(library.body.data.some(item => item.id === cover.id), false);
+    const activeCover = library.body.data.find(item => item.id === replacement.id);
+    assert.equal(activeCover?.inUse, true);
+    assert.deepEqual(activeCover?.referenceKinds, ['Book']);
+    const deletedOnly = await api('/admin/media?status=deleted');
+    assert.equal(deletedOnly.status, 200);
+    assert.ok(deletedOnly.body.data.some(item => item.id === cover.id));
   });
   await t.test('CMS drafts/snapshots, plain-text protection, faculty source evidence and banner ordering/window',async()=>{
     const page=(await api('/admin/content/pages',{method:'POST',data:{key:'home',sections:[{key:'intro',type:'text',heading:'TEST HOME',body:'<script>plain text only</script>'}]}})).body.data;

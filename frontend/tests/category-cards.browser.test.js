@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import http from 'node:http';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
@@ -104,4 +105,45 @@ test('category CMS: protected publishing, media references and admin/public brow
     assert.equal(await page.getByRole('button', { name: 'Digital Books', exact: true }).count(), 0);
     assert.deepEqual(errors, []);
   });
+});
+
+test('categories hides legacy sections once categoryCards are active (mocked HTTP)', { skip: !existsSync(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe') ? 'Chrome unavailable' : false, timeout: 180000 }, async t => {
+  const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+  const vite = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), server: { host: '127.0.0.1', port: 0, hmr: false, watch: null }, logLevel: 'error' });
+  await vite.listen();
+  const browser = await chromium.launch({ executablePath: chrome, headless: true });
+  t.after(async () => { await browser.close(); await vite.close(); });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const base = 'http://127.0.0.1:' + vite.httpServer.address().port;
+  const legacySections = [{ key: 'legacy', type: 'cards', heading: 'test', items: [{ heading: 'Legacy Duplicate', body: 'Old text', linkKey: 'books' }], mediaAssetIds: [] }];
+  const activeCards = [{ id: 'custom-cat', title: 'test New category', subtitle: 'New desc', tabLabel: 'test New category', path: '/books', iconKey: 'BookOpen', color: 'blue', badge: '', tags: [], imageAssetId: null, hidden: false }];
+  let categoryPayload = { key: 'categories', sections: legacySections, categoryCards: activeCards };
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== base) return route.abort();
+    if (!url.pathname.startsWith('/api/')) return route.continue();
+    const path = url.pathname.slice('/api/v1'.length);
+    let data = [], meta = { page: 1, total: 0, totalPages: 1 };
+    if (path === '/auth/me') data = { user: { id: 'admin', name: 'Admin', status: 'active', roles: ['super_admin'], permissions: ['content.read', 'content.write', 'content.publish'] } };
+    else if (path === '/auth/csrf') data = { csrfToken: 'test-csrf' };
+    else if (path === '/public/settings') data = {};
+    else if (path === '/public/content/categories') data = categoryPayload;
+    else if (path === '/admin/content/pages') { data = [{ id: 'cat-1', key: 'categories', status: 'published', revision: 3, sections: legacySections, categoryCards: activeCards }]; meta.total = 1; }
+    return route.fulfill({ json: { data, meta, requestId: 'cat-mock' } });
+  });
+
+  await page.goto(base + '/categories', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.getByRole('heading', { name: 'test New category', exact: true }).waitFor();
+  assert.equal(await page.getByText('Legacy Duplicate', { exact: true }).count(), 0);
+
+  categoryPayload = { key: 'categories', sections: legacySections };
+  await page.goto(base + '/categories', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Legacy Duplicate', level: 3, exact: true }).waitFor();
+
+  await page.goto(base + '/admin/content?tab=categories', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Category cards', exact: true }).waitFor();
+  assert.equal(await page.getByText(/legacy section/i).count(), 0);
+  assert.deepEqual(errors, []);
 });
