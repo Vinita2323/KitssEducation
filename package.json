@@ -6,6 +6,6 @@
     "server": "npm --prefix backend start",
     "server:dev": "npm --prefix backend run dev",
     "client": "npm --prefix frontend run dev",
-    "build": "node init && npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build"
   }
 }

@@ -8,8 +8,8 @@
     "node": ">=22.15.0 <23"
   },
   "scripts": {
-    "dev": "node init && node --watch src/server.js",
-    "start": "node init && node src/server.js",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
     "test": "node --test --test-concurrency=1",
     "bootstrap:admin": "node src/modules/auth/bootstrap.js",
     "seed:taxonomies": "node --env-file=.env scripts/seed-taxonomies.js",

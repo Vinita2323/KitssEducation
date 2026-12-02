@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node init && vite",
-    "build": "node init && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "test:auth": "node --test tests/auth.browser.test.js",
     "test:stage4": "node --test tests/institutions.browser.test.js",
     "test:stage5": "node --test tests/publishing.browser.test.js",
