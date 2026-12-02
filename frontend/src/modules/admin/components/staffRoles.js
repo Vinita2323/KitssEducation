@@ -31,7 +31,7 @@ export const permissionGroups = [
   ['Results', { 'results.read': 'View results', 'results.manage': 'Upload and correct results' }],
   ['Administration', { 'accounts.read': 'View user accounts', 'accounts.manage': 'Suspend and restore accounts', 'settings.read': 'View site settings', 'settings.write': 'Change site settings', 'audit.read': 'View audit logs' }],
 ];
-const labels = Object.assign({}, ...permissionGroups.map(([, items]) => items));
+const labels = Object.assign({ 'operations.read': 'View background diagnostics' }, ...permissionGroups.map(([, items]) => items));
 export const permissionLabel = permission => labels[permission] ?? permission;
 
 // Roles fully contained in a permission set, plus anything those roles do not explain.
