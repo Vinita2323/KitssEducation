@@ -84,5 +84,27 @@ test('plain-language notices keep existing restrictions and filter values (mocke
     assert.equal(await page.getByRole('button', { name: 'Submit application', exact: true }).count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   });
+  await t.test('job monitoring is removed from the admin sidebar and redirects safely', async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const override = async route => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/v1/auth/me') return route.fulfill({ json: { data: { user: { id: 'ops', name: 'Ops', roles: ['admin'], status: 'active', emailVerified: true, permissions: ['dashboard.read', 'audit.read', 'operations.read'] } } } });
+      if (url.pathname === '/api/v1/admin/audit-logs') return route.fulfill({ json: { data: [], meta: { page: 1, total: 0, totalPages: 1 } } });
+      if (url.pathname === '/api/v1/admin/dashboard') return route.fulfill({ json: { data: { period: { from: '2026-01-01', to: '2026-01-01', timeZone: 'Asia/Kolkata' }, payments: { environment: { mode: 'test', simulated: true }, collected: { amountMinor: 0, orders: 0, buyers: 0 }, byProduct: [], unpaidCheckouts: 0, failedPayments: 0, needsAction: 0, pendingRefunds: 0, recentOrders: [] }, overview: null } } });
+      return route.fallback();
+    };
+    const prevReads = reads.length;
+    await page.route('**/api/v1/**', override);
+    try {
+      await go('/admin/audit-logs');
+      await page.getByRole('heading', { name: 'Audit logs', exact: true }).waitFor();
+      assert.equal(await page.getByRole('navigation', { name: 'Admin sections', exact: true }).getByRole('link', { name: 'Job monitoring', exact: true }).count(), 0);
+      await go('/admin/operations');
+      await page.waitForURL('**/admin');
+      assert.equal(reads.slice(prevReads).some(r => r.includes('/admin/operations/health') || r.includes('/admin/jobs')), false);
+    } finally {
+      await page.unroute('**/api/v1/**', override);
+    }
+  });
   assert.deepEqual(errors, []);
 });

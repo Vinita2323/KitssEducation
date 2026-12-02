@@ -45,7 +45,6 @@ export const AdminRoutes = () => {
         <Route path="refunds" element={<RouteGuard permission="refunds.read"><AdminPolicyQueues /></RouteGuard>} /><Route path="access-requests" element={<RouteGuard permission="access.read"><AdminPolicyQueues access /></RouteGuard>} /><Route path="users" element={<RouteGuard permission="accounts.read"><AdminUsersPage /></RouteGuard>} />
         <Route path="staff" element={<RouteGuard permission="accounts.roles.manage"><AdminStaffPage /></RouteGuard>} />
         <Route path="audit-logs" element={<RouteGuard permission="audit.read"><AdminOperationsPage audit /></RouteGuard>} />
-        <Route path="operations" element={<RouteGuard permission="operations.read"><AdminOperationsPage /></RouteGuard>} />
         <Route path="results" element={<RouteGuard permission="results.read"><AdminResultsPage /></RouteGuard>} />
         <Route path="notifications" element={<RouteGuard permission="notifications.read"><AdminNotificationsPage /></RouteGuard>} />
         <Route path="coaching" element={<RouteGuard permission="coaching.read"><AdminCoachingPage /></RouteGuard>} />

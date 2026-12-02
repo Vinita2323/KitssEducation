@@ -36,7 +36,6 @@ const groups = [
     ['Site settings', '/admin/settings', ShieldCheck, 'settings.read'],
     ['Dropdown settings', '/admin/taxonomies', GraduationCap, 'content.read'],
     ['Audit logs', '/admin/audit-logs', FileText, 'audit.read'],
-    ['Job monitoring', '/admin/operations', FileText, 'operations.read'],
   ] },
 ];
 

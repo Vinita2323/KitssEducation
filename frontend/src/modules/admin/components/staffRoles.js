@@ -29,7 +29,7 @@ export const permissionGroups = [
   ['Franchise', { 'franchises.read': 'View franchise applications', 'franchises.write': 'Edit franchise applications', 'franchises.review': 'Review franchise documents', 'franchises.approve': 'Approve franchises and renewals' }],
   ['Content & notifications', { 'content.read': 'View pages and dropdown lists', 'content.write': 'Edit pages and dropdown lists', 'content.publish': 'Publish pages', 'media.read': 'View media', 'media.write': 'Upload and remove media', 'notifications.read': 'View notifications', 'notifications.write': 'Write notifications', 'notifications.publish': 'Send notifications' }],
   ['Results', { 'results.read': 'View results', 'results.manage': 'Upload and correct results' }],
-  ['Administration', { 'accounts.read': 'View user accounts', 'accounts.manage': 'Suspend and restore accounts', 'settings.read': 'View site settings', 'settings.write': 'Change site settings', 'audit.read': 'View audit logs', 'operations.read': 'View job monitoring' }],
+  ['Administration', { 'accounts.read': 'View user accounts', 'accounts.manage': 'Suspend and restore accounts', 'settings.read': 'View site settings', 'settings.write': 'Change site settings', 'audit.read': 'View audit logs' }],
 ];
 const labels = Object.assign({}, ...permissionGroups.map(([, items]) => items));
 export const permissionLabel = permission => labels[permission] ?? permission;

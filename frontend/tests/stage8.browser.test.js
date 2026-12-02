@@ -407,11 +407,11 @@ test('Stage 8 real API/Mongo browser; synthetic source/mail only', {
     }
     await identity(admin); await goto('/admin/notifications');
     await page.getByRole('button', { name: 'Compose notification', exact: true }).waitFor();
-    await goto('/admin/operations');
-    await page.getByLabel('Job kind').selectOption('notification_push');
-    const jobsResponse = page.waitForResponse(r => r.url().includes('/admin/jobs?') && r.url().includes('notification_push'));
+    await goto('/admin/audit-logs');
+    await page.getByLabel('Audit action').fill('result');
+    const auditResponse = page.waitForResponse(r => r.url().includes('/admin/audit-logs?') && r.url().includes('action=result'));
     await page.getByRole('button', { name: 'Apply filters', exact: true }).click();
-    assert.equal((await jobsResponse).status(), 200);
+    assert.equal((await auditResponse).status(), 200);
     const logoutActor = await f.fixtureUser(['student']);
     await identity(logoutActor); await goto('/profile');
     await page.getByRole('button', { name: 'Logout', exact: true }).click();
@@ -477,20 +477,22 @@ test('Stage 8 real API/Mongo browser; synthetic source/mail only', {
     });
     assert.equal(await page.getByRole('checkbox').first().isChecked(), false);
   });
-  await check('operational diagnostics, queue controls, keyboard refresh and permission denial', async () => {
-    await identity(admin); await goto('/admin/operations');
-    const region = page.getByRole('region', { name: 'Operational readiness', exact: true });
-    await region.getByText('Database', { exact: true }).waitFor();
-    assert.doesNotMatch(await region.innerText(), /PRIVATE_|password|[A-Z]:\\/);
-    await page.getByLabel('Job kind').selectOption('notification_push');
-    const filtered = page.waitForResponse(r => r.url().includes('/admin/jobs?') && r.url().includes('notification_push'));
-    await page.getByRole('button', { name: 'Apply filters', exact: true }).focus(); await page.keyboard.press('Enter');
+  await check('operational diagnostics API, audit controls, keyboard refresh and permission denial', async () => {
+    await identity(admin); await goto('/admin/audit-logs');
+    await page.getByRole('heading', { name: 'Audit logs', exact: true }).waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Job monitoring', exact: true }).count(), 0);
+    const health = await context.request.get(base + '/api/v1/admin/operations/health');
+    assert.equal(health.status(), 200);
+    assert.doesNotMatch(await health.text(), /PRIVATE_|password|[A-Z]:\\/);
+    const filtered = page.waitForResponse(r => r.url().includes('/admin/audit-logs?') && r.url().includes('action=staff_invited'));
+    await page.getByRole('button', { name: 'Staff invites', exact: true }).focus(); await page.keyboard.press('Enter');
     assert.equal((await filtered).status(), 200);
-    await context.route('**/api/v1/admin/operations/health', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'TEST_UNAVAILABLE', message: 'Synthetic diagnostics outage' } }) }));
-    await page.reload(); await region.getByRole('alert').filter({ hasText: 'Synthetic diagnostics outage' }).waitFor();
-    await context.unroute('**/api/v1/admin/operations/health');
+    await context.route('**/api/v1/admin/audit-logs?*', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'TEST_UNAVAILABLE', message: 'Synthetic audit outage' } }) }));
+    await page.reload(); await page.getByRole('alert').filter({ hasText: 'Synthetic audit outage' }).waitFor();
+    await context.unroute('**/api/v1/admin/audit-logs?*');
+    const recovered = page.waitForResponse(r => r.url().includes('/admin/audit-logs?'));
     await page.getByRole('button', { name: 'Reset / refresh', exact: true }).focus(); await page.keyboard.press('Enter');
-    await region.getByText('Database', { exact: true }).waitFor();
+    assert.equal((await recovered).status(), 200);
     const denied = await f.fixtureUser(['admin'], ['notifications.read']); await identity(denied);
     assert.equal((await context.request.get(base + '/api/v1/admin/operations/health')).status(), 403);
     await identity(admin);
@@ -508,7 +510,7 @@ test('Stage 8 real API/Mongo browser; synthetic source/mail only', {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await identity(admin);
-    for (const path of ['/admin/results', '/admin/operations', '/admin/media', '/admin/registrations', '/admin/notifications']) {
+    for (const path of ['/admin/results', '/admin/audit-logs', '/admin/media', '/admin/registrations', '/admin/notifications']) {
       await goto(path);
       await page.locator('main').first().waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

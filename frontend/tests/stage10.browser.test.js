@@ -128,8 +128,10 @@ test('Stage 10 admin-to-user persisted workflows and responsive shared navigatio
     await footer.getByRole('button', { name: 'Save footer', exact: true }).click(); const footerResult = await footerSaved; assert.equal(footerResult.status(), 200);
     const footerValue = (await footerResult.json()).data.value; assert.equal(footerValue.description, longBrand); assert.equal(footerValue.copyright, undefined, 'the copyright line is generated automatically');
     assert.deepEqual(footerValue.links, [{ type: 'internal', target: '/about' }, { type: 'external', target: 'https://example.invalid/approved-reference' }]);
-    await goto('/admin/operations'); await page.getByLabel('Job state').selectOption('dead'); await page.getByRole('button', { name: 'Apply filters', exact: true }).click();
-    await page.getByText('result_import / dead', { exact: true }).waitFor(); assert.doesNotMatch(await page.locator('body').innerText(), /PRIVATE_BROWSER/);
+    const deadJobs = await context.request.get(base + '/api/v1/admin/jobs?state=dead');
+    assert.equal(deadJobs.status(), 200);
+    const deadText = await deadJobs.text();
+    assert.ok(deadText.includes('result_import')); assert.doesNotMatch(deadText, /PRIVATE_BROWSER/);
     await goto('/admin/enrollments'); await page.getByRole('button', { name: 'Books', exact: true }).click(); await page.getByRole('heading', { name: 'Book access review', exact: true }).waitFor();
     await page.getByText(/Payment verified/).first().waitFor();
     await goto('/admin/orders'); await page.getByText(/Page 1 of 2/).waitFor(); await page.getByRole('button', { name: 'Next', exact: true }).click(); await page.getByText(/Page 2 of 2/).waitFor();
@@ -142,7 +144,7 @@ test('Stage 10 admin-to-user persisted workflows and responsive shared navigatio
   for (const width of [320, 375, 390, 414, 768, 1024, 1440]) await check('new account/operations/category navigation at ' + width + 'px', async () => {
     await page.setViewportSize({ width, height: 950 }); await identity(admin); await goto('/admin/users'); await page.getByLabel('Search accounts').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    if (width < 768) { await page.getByRole('button', { name: 'Open admin navigation', exact: true }).click(); await page.getByRole('link', { name: 'Job monitoring', exact: true }).click(); await page.waitForURL('**/admin/operations'); }
+    if (width < 768) { await page.getByRole('button', { name: 'Open admin navigation', exact: true }).click(); await page.getByRole('link', { name: 'Audit logs', exact: true }).click(); await page.waitForURL('**/admin/audit-logs'); }
     await identity(student); await goto('/categories'); await page.getByRole('heading', { name: 'STAGE10 COURSE CARD', exact: true }).last().waitFor();
     await page.waitForFunction(name => document.querySelector('a[aria-label="User Profile"]')?.title === name, student.user.name);
     for (const label of ['Notifications', 'User Profile']) { const bounds = await page.locator('header').getByRole('link', { name: label, exact: true }).boundingBox(); assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, label + ' clipped at ' + width); }
