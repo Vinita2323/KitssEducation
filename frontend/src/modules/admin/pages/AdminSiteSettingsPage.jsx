@@ -52,7 +52,7 @@ export function AdminSiteSettingsPage() {
     <div className="admin-segmented" role="group" aria-label="Settings sections">{tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setParams(key === 'general' ? {} : { tab: key }, { replace: true })}>{label}</button>)}</div>
     <div className="text-xs text-[#53647c] flex flex-wrap items-center justify-between gap-2">
       <span>
-        {tab === 'general' && 'Public branding, contact details, and footer links shown on the student portal.'}
+        {tab === 'general' && 'Public branding, contact details, and footer description shown on the student portal.'}
         {tab === 'registrations' && <>Registration fees, open/close toggles, and required uploads. Review submissions in <Link to="/admin/registrations" className="underline font-semibold text-[#0A1D3F]">Registrations</Link>.</>}
         {tab === 'franchise' && <>Franchise intake status, fees, and terms. Review partner requests in <Link to="/admin/franchise-requests" className="underline font-semibold text-[#0A1D3F]">Franchise Requests</Link>.</>}
         {tab === 'payments' && <>Refund windows, seller receipt info, and access exceptions. Manage requests in <Link to="/admin/orders" className="underline font-semibold text-[#0A1D3F]">Orders / Payments</Link>, <Link to="/admin/refunds" className="underline font-semibold text-[#0A1D3F]">Refund review</Link>, and <Link to="/admin/access-requests" className="underline font-semibold text-[#0A1D3F]">Exceptional access</Link>.</>}

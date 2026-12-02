@@ -106,5 +106,45 @@ test('plain-language notices keep existing restrictions and filter values (mocke
       await page.unroute('**/api/v1/**', override);
     }
   });
+  await t.test('footer settings keep description without custom links and omit unfinished fallback text', async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    let publicSettings = { footer: { links: [{ type: 'internal', target: '/about' }] } };
+    let savedFooter = null;
+    const override = async route => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/v1/auth/me') return route.fulfill({ json: { data: { user: { id: 'settings-admin', name: 'Admin', roles: ['super_admin'], status: 'active', emailVerified: true, permissions: ['settings.read', 'settings.write'] } } } });
+      if (url.pathname === '/api/v1/admin/business-policies') return route.fulfill({ json: { data: { revision: 1, value: { registrations: {}, refunds: { enabled: false, approved: false, courseWindowDays: 7, categories: {} }, invoice: {}, manualAccess: {} }, history: [] } } });
+      if (url.pathname === '/api/v1/admin/franchise-policy') return route.fulfill({ json: { data: { revision: 1, published: null, hasSavedDraft: false, draft: { acceptingApplications: true, documents: [], joining: { enabled: false, amountMinor: 0 }, renewal: { enabled: false, amountMinor: 0, months: 12 }, agreement: { text: '' } } } } });
+      if (url.pathname === '/api/v1/admin/settings') return route.fulfill({ json: { data: { footer: { key: 'footer', revision: 1, value: { description: '', links: [{ type: 'internal', target: '/about' }] } } } } });
+      if (url.pathname === '/api/v1/admin/settings/footer' && route.request().method() === 'PATCH') {
+        savedFooter = route.request().postDataJSON();
+        publicSettings = { footer: savedFooter.value };
+        return route.fulfill({ json: { data: { key: 'footer', revision: 2, value: savedFooter.value } } });
+      }
+      if (url.pathname === '/api/v1/public/settings') return route.fulfill({ json: { data: publicSettings } });
+      if (url.pathname === '/api/v1/public/content/home') return route.fulfill({ json: { data: { key: 'home', sections: [] } } });
+      if (url.pathname === '/api/v1/public/banners') return route.fulfill({ json: { data: [] } });
+      return route.fallback();
+    };
+    await page.route('**/api/v1/**', override);
+    try {
+      await go('/home');
+      assert.equal(await page.getByText('More information will be available soon.', { exact: true }).count(), 0);
+      assert.equal(await page.getByRole('navigation', { name: 'Published footer links', exact: true }).count(), 0);
+      await go('/admin/settings');
+      const footerForm = page.getByRole('form', { name: 'Footer settings' });
+      await footerForm.waitFor();
+      assert.equal(await footerForm.getByRole('button', { name: 'Add footer link', exact: true }).count(), 0);
+      await footerForm.getByLabel('Footer description', { exact: true }).fill('Trusted digital study portal.');
+      await footerForm.getByRole('button', { name: 'Save footer', exact: true }).click();
+      await footerForm.getByText('Footer saved.', { exact: true }).waitFor();
+      assert.deepEqual(savedFooter.value, { description: 'Trusted digital study portal.' });
+      await go('/home');
+      await page.getByText('Trusted digital study portal.', { exact: true }).waitFor();
+      assert.equal(await page.getByRole('navigation', { name: 'Published footer links', exact: true }).count(), 0);
+    } finally {
+      await page.unroute('**/api/v1/**', override);
+    }
+  });
   assert.deepEqual(errors, []);
 });

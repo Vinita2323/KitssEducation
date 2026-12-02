@@ -68,9 +68,11 @@ export const UserLayout = () => {
                   {publicSettings.brand?.name || <>KITSS <span className="text-[#FF8A00]">EDUCATION</span></>}
                 </span>
               </div>
-              <p className="text-xs text-[#667085] leading-relaxed">
-                {publicSettings.footer?.description || "More information will be available soon."}
-              </p>
+              {publicSettings.footer?.description && (
+                <p className="text-xs text-[#667085] leading-relaxed">
+                  {publicSettings.footer.description}
+                </p>
+              )}
               <p className="text-xs font-semibold text-[#FF8A00]">
                 {publicSettings.brand?.tagline || "KITSS Education"}
               </p>
@@ -115,8 +117,6 @@ export const UserLayout = () => {
               </ul>
             </div>
           </div>
-
-          {publicSettings.footer?.links?.length > 0 && <nav aria-label="Published footer links" className="flex flex-wrap gap-2 mt-5 text-xs">{publicSettings.footer.links.map((link, index) => link.type === 'internal' ? <Link key={index} to={link.target} className="rounded-full bg-[#F7F8FA] border border-[#E6E8EC] px-3 py-1 underline break-all hover:border-[#FF8A00]">{link.target}</Link> : <a key={index} href={link.target} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#F7F8FA] border border-[#E6E8EC] px-3 py-1 underline break-all hover:border-[#FF8A00]">{link.target}</a>)}</nav>}
 
           <div className="border-t border-[#E6E8EC] mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#667085]">
             <p>{publicSettings.footer?.copyright || <>© {new Date().getFullYear()} KITSS EDUCATION. All Rights Reserved.</>}</p>

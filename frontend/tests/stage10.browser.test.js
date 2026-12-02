@@ -121,13 +121,11 @@ test('Stage 10 admin-to-user persisted workflows and responsive shared navigatio
   await check('public settings update the real header; job/book/order administration is usable', async () => {
     await identity(admin); await goto('/admin/settings');
     const footer = page.getByRole('form', { name: 'Footer settings' }); await footer.getByLabel('Footer description', { exact: true }).fill(longBrand);
-    await footer.getByRole('button', { name: 'Add footer link', exact: true }).click(); await footer.getByLabel('Footer link 1 page', { exact: true }).selectOption('/about');
-    await footer.getByRole('button', { name: 'Add footer link', exact: true }).click(); await footer.getByLabel('Footer link 2 type', { exact: true }).selectOption('external');
-    await footer.getByLabel('Footer link 2 address', { exact: true }).fill('https://example.invalid/approved-reference');
+    assert.equal(await footer.getByRole('button', { name: 'Add footer link', exact: true }).count(), 0);
     const footerSaved = page.waitForResponse(r => r.url().endsWith('/admin/settings/footer') && r.request().method() === 'PATCH');
     await footer.getByRole('button', { name: 'Save footer', exact: true }).click(); const footerResult = await footerSaved; assert.equal(footerResult.status(), 200);
     const footerValue = (await footerResult.json()).data.value; assert.equal(footerValue.description, longBrand); assert.equal(footerValue.copyright, undefined, 'the copyright line is generated automatically');
-    assert.deepEqual(footerValue.links, [{ type: 'internal', target: '/about' }, { type: 'external', target: 'https://example.invalid/approved-reference' }]);
+    assert.equal(footerValue.links, undefined);
     const deadJobs = await context.request.get(base + '/api/v1/admin/jobs?state=dead');
     assert.equal(deadJobs.status(), 200);
     const deadText = await deadJobs.text();
@@ -139,7 +137,7 @@ test('Stage 10 admin-to-user persisted workflows and responsive shared navigatio
     await identity(student); await goto('/home'); await page.locator('header').getByText('KITSS', { exact: true }).first().waitFor();
     // The brand name is fixed now; the saved footer description reaches the public footer (hidden on phones, so read its text).
     await page.waitForFunction(text => document.querySelector('footer')?.textContent.includes(text), longBrand);
-    await page.getByRole('navigation', { name: 'Published footer links' }).getByRole('link', { name: '/about', exact: true }).click(); await page.waitForURL('**/about');
+    assert.equal(await page.getByRole('navigation', { name: 'Published footer links', exact: true }).count(), 0);
   });
   for (const width of [320, 375, 390, 414, 768, 1024, 1440]) await check('new account/operations/category navigation at ' + width + 'px', async () => {
     await page.setViewportSize({ width, height: 950 }); await identity(admin); await goto('/admin/users'); await page.getByLabel('Search accounts').waitFor();
