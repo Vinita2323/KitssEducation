@@ -260,6 +260,9 @@ export const CoachingHomePage = () => {
                 setQuery("");
                 setSelectedCategory("All");
                 setSelectedClass("All");
+                setSelectedSubject("All");
+                setSelectedLanguage("All");
+                if (searchParams.toString()) setSearchParams({}, { replace: true });
               }}
               className="px-3.5 py-1.5 rounded-lg bg-[#0A1D3F] text-white font-bold text-xs cursor-pointer"
             >

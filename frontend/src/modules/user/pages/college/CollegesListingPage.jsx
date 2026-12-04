@@ -133,10 +133,8 @@ export const CollegesListingPage = () => {
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  fetchColleges();
-                }}
+                aria-label="Clear search"
+                onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -247,9 +245,20 @@ export const CollegesListingPage = () => {
         <h2 className="text-xs sm:text-sm font-bold text-[#0A1D3F] uppercase tracking-wider truncate">
           {loading ? "Searching institutions..." : `Showing ${meta?.total ?? 0} Institutions`}
         </h2>
-        <span className="text-xs text-[#667085]">
-          Colleges & Institutes
-        </span>
+        <div className="flex items-center gap-2">
+          {!loading && colleges.length > 0 && (searchQuery || selectedCategory !== "All" || selectedState !== "All" || selectedDistrict !== "All" || network !== "all") && (
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="text-xs font-bold text-[#FF8A00] hover:text-[#E67C00] cursor-pointer"
+            >
+              Reset All Filters
+            </button>
+          )}
+          <span className="text-xs text-[#667085]">
+            Colleges & Institutes
+          </span>
+        </div>
       </div>
 
       {/* Colleges Grid */}

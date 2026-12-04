@@ -104,6 +104,7 @@ export const BookDetailsPage = () => {
   const isFree = book.isFree === true || Number(book.price) === 0;
   const owned = isBookOwned(book.id);
   const wishlisted = isWishlisted(book.id);
+  const hasPreview = book.previewAssetIds === undefined || book.previewAssetIds.length > 0;
   const classText = formatClassLabel(book.class);
   const IconComponent = iconMap[book.coverIcon] || BookOpen;
 
@@ -182,16 +183,18 @@ export const BookDetailsPage = () => {
             </div>
 
             {/* Quick Preview Button */}
-            <div className="w-full max-w-[260px] mt-4">
-              <SecondaryButton
-                fullWidth
-                size="md"
-                onClick={() => setShowPreviewModal(true)}
-                icon={Sparkles}
-              >
-                Preview Sample Pages
-              </SecondaryButton>
-            </div>
+            {hasPreview && (
+              <div className="w-full max-w-[260px] mt-4">
+                <SecondaryButton
+                  fullWidth
+                  size="md"
+                  onClick={() => setShowPreviewModal(true)}
+                  icon={Sparkles}
+                >
+                  Preview Sample Pages
+                </SecondaryButton>
+              </div>
+            )}
           </div>
 
           {/* Right: Book Details & Specs */}
@@ -299,7 +302,7 @@ export const BookDetailsPage = () => {
                 onClick={async () => {
                   setActionError('');
                   if (owned) { navigate(`/books/${book.id}/read`); return; }
-                  if (!user) { navigate('/login'); return; }
+                  if (!user) { navigate('/login', { state: { returnTo: `/books/${book.id}` } }); return; }
                   if (!isFree) { navigate(`/books/${book.id}/checkout`); return; }
                   setClaiming(true);
                   try {
@@ -315,7 +318,7 @@ export const BookDetailsPage = () => {
               >
                 {owned ? 'Read Book' : isFree ? (user ? 'Read Free PDF' : 'Sign in to Read Free') : !paymentAvailable ? 'Test payments unavailable' : (user ? `Buy Now — ₹${book.price}` : 'Sign in to Buy')}
               </PrimaryButton>
-              <p className="text-xs text-[#667085]">Use “Preview Sample Pages” under the cover for approved samples. Full PDFs unlock in your library immediately after access.</p>
+              <p className="text-xs text-[#667085]">{hasPreview ? 'Use “Preview Sample Pages” under the cover for approved samples. ' : ''}Full PDFs unlock in your library immediately after access.</p>
             </div>
           </div>
         </div>

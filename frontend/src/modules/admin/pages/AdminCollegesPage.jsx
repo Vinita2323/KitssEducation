@@ -714,6 +714,7 @@ export const AdminCollegesPage = () => {
               <AdminField className="block text-xs font-bold">Directory category<AdminSelect className="w-full p-2 border rounded-xl" aria-label="College category" value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })}>{['University','College','School','Institute'].map(value => <option key={value}>{value}</option>)}</AdminSelect></AdminField>
               <AdminField className="block text-xs"><AdminInput type="checkbox" checked={formData.verification?.state === 'verified'} onChange={e => setFormData({ ...formData, verification: { ...formData.verification, state: e.target.checked ? 'verified' : 'unverified' } })} /> Relationship verified by authorized reviewer</AdminField>
               <AdminField className="block text-xs font-bold">Verification evidence reference<AdminInput aria-label="Verification evidence reference" className="w-full p-2 border rounded-xl" value={formData.verification?.source || ''} onChange={e => setFormData({ ...formData, verification: { ...formData.verification, source: e.target.value } })} placeholder="Approved source/reference, required to publish" /></AdminField>
+              <p className="text-[11px] text-[#64748B]">To show this college publicly on /colleges, set Status to Active and check Relationship verified with an evidence reference.</p>
               {/* Address */}
               <div>
                 <AdminField htmlFor="admincollegespage-field-3" className="block text-xs font-bold text-[#0A1D3F] mb-1">
@@ -866,7 +867,7 @@ export const AdminCollegesPage = () => {
                   }
                   className="w-full px-3 py-2 bg-[#F7F8FA] border border-[#E6E8EC] rounded-xl text-xs sm:text-sm text-[#0A1D3F] focus:outline-none focus:border-[#0A1D3F]"
                 >
-                  <option value="draft">Draft</option><option value="active">Active (Visible in Franchise Selection)</option>
+                  <option value="draft">Draft</option><option value="active">Active (Public when verified)</option>
                   <option value="inactive">Inactive (Hidden)</option>
                 </AdminSelect>
               </div>

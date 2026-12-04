@@ -367,7 +367,7 @@ export const CourseSelectorPage = () => {
                   {!user ? (
                     <button
                       type="button"
-                      onClick={() => navigate("/login")}
+                      onClick={() => navigate("/login", { state: { returnTo: `/coaching/${selectedCourseForJoin.id}` } })}
                       className="flex-1 py-2.5 px-4 rounded-xl bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs transition cursor-pointer"
                     >
                       Sign in to Join

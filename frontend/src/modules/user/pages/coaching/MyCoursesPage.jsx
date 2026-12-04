@@ -160,31 +160,81 @@ export const MyCoursesPage = () => {
                       {course.totalBooksCount || course.booksCount} Study Materials
                     </span>
 
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-[#17B26A] bg-[#17B26A]/10 px-1.5 py-0.5 rounded-md">
-                      <ShieldCheck className="w-3 h-3" />
-                      Active • Exp: {course.expiryDate || "Not set"}
-                    </span>
+                    {(() => {
+                      const state = course.enrollment?.state;
+                      if (state === "revoked") {
+                        return (
+                          <span className="flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md">
+                            <ShieldCheck className="w-3 h-3" />
+                            Access revoked
+                          </span>
+                        );
+                      }
+                      if (state === "expired" || course.isExpired) {
+                        return (
+                          <span className="flex items-center gap-1 text-[10px] font-bold text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded-md">
+                            <ShieldCheck className="w-3 h-3" />
+                            Expired{course.expiryDate ? ` • ${course.expiryDate}` : ""}
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="flex items-center gap-1 text-[10px] font-bold text-[#17B26A] bg-[#17B26A]/10 px-1.5 py-0.5 rounded-md">
+                          <ShieldCheck className="w-3 h-3" />
+                          Active • Exp: {course.expiryDate || "Not set"}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
 
                 {/* Continue Learning Actions */}
                 <div className="pt-2 border-t border-[#E6E8EC]/70 flex items-center gap-2">
-                  {course.lastLessonId && (
+                  {course.enrollment?.state === "revoked" ? (
                     <Link
-                      to={`/coaching/${course.id}/lecture/${course.lastLessonId}`}
-                      className="flex-1 py-2 px-3 rounded-md bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                      to={`/coaching/${course.id}`}
+                      className="flex-1 py-2 px-3 rounded-md bg-[#0A1D3F] hover:bg-[#133C8B] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
                     >
-                      <span>Resume Lesson</span>
+                      <span>View Course</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
+                  ) : course.enrollment?.state === "expired" || course.isExpired ? (
+                    <>
+                      <Link
+                        to={`/coaching/${course.id}/subscribe`}
+                        className="flex-1 py-2 px-3 rounded-md bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                      >
+                        <span>Renew Plan</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <Link
+                        to={`/coaching/${course.id}/dashboard`}
+                        className="flex-1 py-2 px-3 rounded-md bg-[#0A1D3F] hover:bg-[#133C8B] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                      >
+                        <span>Dashboard</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      {course.lastLessonId && (
+                        <Link
+                          to={`/coaching/${course.id}/lecture/${course.lastLessonId}`}
+                          className="flex-1 py-2 px-3 rounded-md bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                        >
+                          <span>Resume Lesson</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                      <Link
+                        to={`/coaching/${course.id}/dashboard`}
+                        className="flex-1 py-2 px-3 rounded-md bg-[#0A1D3F] hover:bg-[#133C8B] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                      >
+                        <span>{course.lastLessonId ? "Dashboard" : "Continue Learning"}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </>
                   )}
-                  <Link
-                    to={`/coaching/${course.id}/dashboard`}
-                    className="flex-1 py-2 px-3 rounded-md bg-[#0A1D3F] hover:bg-[#133C8B] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
-                  >
-                    <span>{course.lastLessonId ? "Dashboard" : "Continue Learning"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
               </div>
             ))}

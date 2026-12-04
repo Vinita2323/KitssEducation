@@ -242,10 +242,11 @@ export const ResultSearchForm = ({
                       maxLength={field.maxLength || 120}
                       id={field.id}
                       type="date"
+                      disabled={disabled}
                       value={formData[field.id] ?? ""}
                       onChange={(e) => handleChange(field.id, e.target.value)}
                       onBlur={() => handleBlur(field.id)}
-                      className={`w-full h-9 px-3 bg-slate-50/70 border rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-1 focus:bg-white transition-all ${
+                      className={`w-full h-9 px-3 bg-slate-50/70 border rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-1 focus:bg-white transition-all disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed ${
                         fieldError
                           ? "border-red-400 focus:ring-red-200 bg-red-50/20"
                           : "border-slate-200/90 focus:ring-slate-200 focus:border-slate-400"
@@ -258,11 +259,12 @@ export const ResultSearchForm = ({
                       maxLength={field.maxLength || 120}
                       id={field.id}
                       type={field.type || "text"}
+                      disabled={disabled}
                       placeholder={field.placeholder || ""}
                       value={formData[field.id] ?? ""}
                       onChange={(e) => handleChange(field.id, e.target.value)}
                       onBlur={() => handleBlur(field.id)}
-                      className={`w-full h-9 px-3 bg-slate-50/70 border rounded-lg text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:bg-white transition-all ${
+                      className={`w-full h-9 px-3 bg-slate-50/70 border rounded-lg text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:bg-white transition-all disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed ${
                         field.id.toLowerCase().includes("roll") ? "font-mono font-bold" : ""
                       } ${
                         fieldError

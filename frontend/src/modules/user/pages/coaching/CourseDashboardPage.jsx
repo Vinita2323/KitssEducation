@@ -304,8 +304,10 @@ export const CourseDashboardPage = () => {
               </div>
 
               <CourseExpiry
-                status="Active"
+                status={course.expiryStatus || (course.isExpired ? "Expired" : "Active")}
                 expiryDate={course.expiryDate || "Not set"}
+                daysRemaining={course.daysRemaining}
+                onRenew={course.enrollment?.state === "revoked" ? undefined : () => navigate(`/coaching/${id}/subscribe`)}
               />
             </div>
           )}

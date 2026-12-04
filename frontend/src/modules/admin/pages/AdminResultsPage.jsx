@@ -119,6 +119,7 @@ export function AdminResultsPage() {
   const [examId, setExamId] = useState('');
 
   // Direct CSV / JSON bulk import state (no media.write required)
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkRows, setBulkRows] = useState(null);
   const [bulkFileName, setBulkFileName] = useState('');
   const [bulkCheck, setBulkCheck] = useState(null);
@@ -130,6 +131,7 @@ export function AdminResultsPage() {
   const [importKey, setImportKey] = useState(() => crypto.randomUUID());
 
   const alive = useRef(true);
+  const bulkRef = useRef(null);
   const identity = useRef(user?.id);
   const pendingKey = useRef(crypto.randomUUID());
   identity.current = user?.id;
@@ -441,9 +443,22 @@ export function AdminResultsPage() {
           </button>
         )}
         {tab === 'records' && can('results.manage') && (
-          <button className="admin-btn admin-btn-accent admin-toolbar-end" disabled={busy} onClick={() => { setEntry('new'); setDetail(null); setReason(''); }}>
-            Enter student marks
-          </button>
+          <div className="flex flex-wrap items-center gap-2 admin-toolbar-end">
+            <button
+              type="button"
+              className={button}
+              disabled={busy}
+              onClick={() => {
+                setBulkOpen(true);
+                requestAnimationFrame(() => bulkRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+              }}
+            >
+              Bulk upload CSV / JSON
+            </button>
+            <button className="admin-btn admin-btn-accent" disabled={busy} onClick={() => { setEntry('new'); setDetail(null); setReason(''); }}>
+              Enter student marks
+            </button>
+          </div>
         )}
       </div>
 
@@ -487,7 +502,18 @@ export function AdminResultsPage() {
                 aria-label="Filter results by examination"
                 className="block border border-slate-200 rounded-lg p-1.5 mt-1 w-full text-sm bg-white"
                 value={examFilter}
-                onChange={e => { setExamFilter(e.target.value); setPage(1); }}
+                onChange={e => {
+                  const nextExam = e.target.value;
+                  setExamFilter(nextExam);
+                  if (nextExam) {
+                    setExamId(nextExam);
+                    setDryRun(null);
+                    setBulkRows(null);
+                    setBulkCheck(null);
+                    setImportKey(crypto.randomUUID());
+                  }
+                  setPage(1);
+                }}
               >
                 <option value="">All examinations</option>
                 {exams.map(ex => <option key={ex.id} value={ex.id}>{[ex.title, ex.level, ex.year, ex.session].filter(Boolean).join(' / ')}</option>)}
@@ -899,7 +925,7 @@ export function AdminResultsPage() {
       )}
 
       {tab === 'records' && can('results.manage') && (
-        <details className="admin-card p-5">
+        <details ref={bulkRef} open={bulkOpen} onToggle={e => setBulkOpen(e.currentTarget.open)} className="admin-card p-5">
           <summary className="font-semibold cursor-pointer text-[#0A1D3F]">Upload multiple students’ results (CSV or JSON)</summary>
           <div className="space-y-4 mt-3">
             <p className="text-sm text-[#53647c]">

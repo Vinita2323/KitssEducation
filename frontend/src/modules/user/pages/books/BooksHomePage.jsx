@@ -1,7 +1,8 @@
 import { useDebouncedValue } from '../../../../shared/ui/useDebouncedValue';
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { bookService } from "../../services/bookService";
+import { useAuth } from "../../context/AuthContext";
 import { SearchBar } from "../../components/common/SearchBar";
 import { HierarchyDropdowns } from "../../components/books/BoardSelector";
 import { BookCard } from "../../components/books/BookCard";
@@ -11,6 +12,7 @@ import { Pagination } from '../../components/common/Pagination';
 
 export const BooksHomePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
 
   const [query, setQuery] = useState(searchParams.get("q") || "");
   const searchTerm = useDebouncedValue(query); // search once typing pauses
@@ -194,7 +196,7 @@ export const BooksHomePage = () => {
   return (
     <div className="w-full max-w-full min-w-0 overflow-x-hidden space-y-3 sm:space-y-4">
       {/* Compact Page Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#0A1D3F] tracking-tight">
             Digital Books
@@ -204,16 +206,26 @@ export const BooksHomePage = () => {
           </p>
         </div>
 
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF8A00] hover:text-[#E67A00] px-2.5 py-1.5 rounded-lg bg-[#FF8A00]/10 hover:bg-[#FF8A00]/20 transition cursor-pointer shrink-0"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>Reset All</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {user && (
+            <Link
+              to="/my-books"
+              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-gray-50 text-[#0A1D3F] border border-[#E6E8EC] font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95"
+            >
+              My Books
+            </Link>
+          )}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF8A00] hover:text-[#E67A00] px-2.5 py-1.5 rounded-lg bg-[#FF8A00]/10 hover:bg-[#FF8A00]/20 transition cursor-pointer shrink-0"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset All</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Clean Search Bar without separate filter button */}

@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { coachingService } from '../../services/coachingService';
 import { commerceService } from '../../services/commerceService';
 import { openRazorpayCheckout } from '../../services/razorpayService';
 export function VerifiedCoursePurchase({ course, onRefresh }) {
-  const { user } = useAuth(); const [params, setParams] = useSearchParams();
+  const { user } = useAuth(); const location = useLocation(); const [params, setParams] = useSearchParams();
   const [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [available, setAvailable] = useState(false), [state, setState] = useState(null);
   const context = `${user?.id}:${course.id}`;
   const [invalidOrder, setInvalidOrder] = useState(false);
@@ -17,7 +17,7 @@ export function VerifiedCoursePurchase({ course, onRefresh }) {
   useEffect(() => { setState(null); setInvalidOrder(false); if (!orderId || !user) return; const c = new AbortController(); let count = 0; const refresh = async () => { try { const row = await commerceService.status(orderId, c.signal); if (c.signal.aborted) return; if (!matchesCourse(row)) { setState(null); setInvalidOrder(true); setMessage('This order does not belong to this course. Open the correct purchase from order history.'); return; } setState(row); if (row.orderStatus === 'captured' && row.activationStatus === 'applied') { setMessage('Payment confirmed and course access is ready. Refresh the course to open lessons.'); } } catch (e) { if (!c.signal.aborted) setMessage(e.message); } }; refresh(); const timer = setInterval(() => { if (++count < 40) refresh(); }, 3000); return () => { c.abort(); clearInterval(timer); }; }, [orderId, user?.id, course.id]);
   const pay = async plan => { if (invalidOrder || (orderId && state?.id !== orderId)) return; const owner = context; setBusy(true); setMessage(''); try { const order = state ?? await commerceService.create({ kind: 'course_plan', id: plan.id }, creation.current); if (identity.current !== owner) return; if (!matchesCourse(order) || order.product.id !== plan.id) { setInvalidOrder(true); setMessage('This order does not belong to the selected course plan. Open the correct purchase from order history.'); return; } setState(order); const next = new URLSearchParams(params); next.set('order', order.id); setParams(next, { replace: true }); await openRazorpayCheckout({ orderId: order.id, attemptKey: order.attemptId || attempt.current, onSuccess: row => { if (identity.current !== owner) return; setState(row); setMessage(row.orderStatus === 'captured' ? 'Payment confirmed. Your access is being updated.' : 'Payment remains pending. No access granted.'); }, onDismiss: () => { if (identity.current === owner) setMessage('Checkout closed. Check your order for the latest payment status.'); }, onFailure: e => { if (identity.current === owner) setMessage(e.message); } }); } catch (e) { if (identity.current === owner) setMessage(e.message); } finally { if (identity.current === owner) setBusy(false); } };
   const free = async () => { setBusy(true); try { await coachingService.joinCourse(course.id); onRefresh?.(); setMessage('Your free course access is ready.'); } catch (e) { setMessage(e.message); } finally { setBusy(false); } };
-  if (!user) return <Link className="underline" to="/login">Sign in to access or purchase this course</Link>;
+  if (!user) return <Link className="underline" to="/login" state={{ returnTo: location.pathname + location.search }}>Sign in to access or purchase this course</Link>;
   const blocked = plan => busy || !available || invalidOrder || (orderId && state?.id !== orderId) || (state && state.product.id !== plan.id) || course.enrollment?.state === 'revoked';
   const term = plan => plan.durationMonths ? plan.durationMonths + ' calendar months' : plan.durationDays + ' days';
   // Enrolled students may renew early with a paid plan: the new period starts when the current one ends.

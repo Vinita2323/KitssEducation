@@ -254,6 +254,8 @@ export const AdmissionApplicationModal = ({
 
   const handleModalClose = () => {
     setSubmissionResult(null);
+    setSelectedCollegeId(preselectedCollegeId || "");
+    setSelectedCourseId(preselectedCourseId || "");
     setStep(1);
     onClose();
   };
@@ -366,6 +368,11 @@ export const AdmissionApplicationModal = ({
           ) : (
             /* 4-STEP WIZARD */
             <>
+              {!user && (
+                <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                  You can choose a course and fill in your details now; you will sign in or verify your account on the final step before submitting.
+                </p>
+              )}
               {/* STEP 1: SELECT COLLEGE */}
               {step === 1 && (
                 <div className="space-y-2.5">
@@ -709,7 +716,7 @@ export const AdmissionApplicationModal = ({
                   )}
 
                   <p className="text-[11px] text-[#667085] leading-relaxed">
-                    By submitting, your enquiry will be registered with our authorized franchise admission desk. A dedicated educational counselor will assist with document verification and seat booking.
+                    By submitting, your enquiry will be registered with the institution's admission desk. A dedicated educational counselor will assist with document verification and seat booking.
                   </p>
                 </div>
               )}

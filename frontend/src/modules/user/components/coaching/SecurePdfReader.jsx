@@ -64,6 +64,13 @@ export function SecurePdfReader({
       setBusy(false);
     }
   }
+  function jumpToPage(rawValue) {
+    if (busy || !state) return;
+    const page = Number(rawValue);
+    if (Number.isInteger(page) && page >= 1 && page <= state.pageCount && page !== state.currentPage) {
+      mutate('/progress', 'PUT', { currentPage: page });
+    }
+  }
   if (!state) return <div className="p-6 bg-white rounded-2xl border space-y-3" role={error ? 'alert' : 'status'}><h1 className="font-bold text-[#0A1D3F]">{error ? 'Book unavailable' : 'Loading secure PDF…'}</h1>{error && <p>{error}</p>}<Link to={courseId ? '/coaching/' + courseId + '/dashboard' : '/my-books'}>Back to library</Link></div>;
   return <div className="w-full h-full overflow-y-auto max-w-7xl mx-auto space-y-3 min-w-0 p-3 sm:p-4">
     <div className="flex flex-wrap items-center gap-2 p-3 bg-white rounded-xl border border-[#E6E8EC]">
@@ -73,11 +80,11 @@ export function SecurePdfReader({
       <button aria-label="Previous page" disabled={busy || state.currentPage <= 1} onClick={() => mutate('/progress', 'PUT', {
         currentPage: state.currentPage - 1
       })} className="p-2 disabled:opacity-40"><ChevronLeft size={18} /></button>
-      <label className="text-xs flex gap-1 items-center">Page <input aria-label="PDF page" type="number" key={state.currentPage} defaultValue={state.currentPage} min="1" max={state.pageCount} disabled={busy} onBlur={e => {
-          const page = Number(e.target.value);
-          if (Number.isInteger(page) && page >= 1 && page <= state.pageCount && page !== state.currentPage) mutate('/progress', 'PUT', {
-            currentPage: page
-          });
+      <label className="text-xs flex gap-1 items-center">Page <input aria-label="PDF page" type="number" key={state.currentPage} defaultValue={state.currentPage} min="1" max={state.pageCount} disabled={busy} onBlur={e => jumpToPage(e.target.value)} onKeyDown={e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            jumpToPage(e.currentTarget.value);
+          }
         }} className="w-14 border rounded p-1" /> / {state.pageCount}</label>
       <button aria-label="Next page" disabled={busy || state.currentPage >= state.pageCount} onClick={() => mutate('/progress', 'PUT', {
         currentPage: state.currentPage + 1

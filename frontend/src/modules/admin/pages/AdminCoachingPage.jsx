@@ -184,6 +184,7 @@ export function AdminCoachingPage() {
 
   const courseActions = row => <>
     <button type="button" onClick={() => go('lessons', row)}>Manage lessons</button>
+    {can('commerce.read') && <button type="button" onClick={() => go('plans', row)}>Manage plans</button>}
     {can('coaching.publish') && row.status !== 'archived' && row.publication?.changesPending && <button type="button" disabled={busy} className="inline-flex items-center gap-1 text-amber-800" onClick={() => publish(row)}><UploadCloud aria-hidden="true" size={15} />Publish changes</button>}
     {can('coaching.publish') && row.status !== 'archived' && <button type="button" disabled={busy} onClick={() => row.status === 'published' ? publish({ ...row, publication: { ...row.publication, changesPending: false } }) : publish(row)}>{row.status === 'published' ? 'Unpublish' : 'Publish'}</button>}
     {writable && row.status !== 'archived' && <button type="button" disabled={busy} onClick={() => open(row)}>Edit</button>}

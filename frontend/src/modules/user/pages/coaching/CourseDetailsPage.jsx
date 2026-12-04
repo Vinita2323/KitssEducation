@@ -1,6 +1,6 @@
 import { placeholderImages } from '../../../../shared/ui/placeholders';
 import { VerifiedCoursePurchase } from '../../components/coaching/VerifiedCoursePurchase';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -9,24 +9,18 @@ import {
   Clock,
   Sparkles,
   CheckCircle2,
-  ShieldCheck,
-  Share2,
-  ArrowRight
+  Share2
 } from "lucide-react";
 import { coachingService } from "../../services/coachingService";
-import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 
 export const CourseDetailsPage = () => {
   const { id } = useParams();
-  const { isAuthenticated } = useAuth();
   const { showInfo } = useToast();
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  // Plans are chosen and paid for only in the Course access section (VerifiedCoursePurchase).
-  const courseAccess = useRef(null);
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -59,13 +53,6 @@ export const CourseDetailsPage = () => {
 
   const availablePlans = course?.subscriptionPlans ?? [];
   const lowestPlan = availablePlans.reduce((low, plan) => (low === null || plan.priceMinor < low.priceMinor ? plan : low), null);
-  const showCourseAccess = () => {
-    const section = courseAccess.current;
-    if (!section) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    section.focus({ preventScroll: true });
-  };
 
   if (loading) {
     return (
@@ -342,21 +329,21 @@ export const CourseDetailsPage = () => {
 
         {/* Right Column: Course Access Plans & Summary Sidebar */}
         <div className="lg:col-span-1 sticky top-20 space-y-3">
-          <div id="course-access" ref={courseAccess} tabIndex={-1} className="scroll-mt-20 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A00]">
+          <div id="course-access" className="scroll-mt-20 rounded-2xl">
             <VerifiedCoursePurchase course={course} onRefresh={async () => setCourse(await coachingService.getCourseById(id))} />
           </div>
           <div className="bg-white rounded-md border border-[#E6E8EC] p-4 shadow-2xs space-y-3">
             <div className="space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF8A00]">
-                Enrollment Status
+                Course Summary
               </span>
               <h3 className="font-extrabold text-base sm:text-lg text-[#0A1D3F]">
-                {isEnrolled ? "You are Enrolled" : "Join this Course"}
+                {isEnrolled ? "You are Enrolled" : "Included in this Course"}
               </h3>
               <p className="text-xs text-[#667085] leading-relaxed">
                 {isEnrolled
                   ? "You have active access to all video lectures, chapter notes, and study material."
-                  : "Register or log in to unlock complete video lectures and digital study materials."}
+                  : "Pick any plan above to unlock video lectures and digital study materials."}
               </p>
             </div>
 
@@ -382,7 +369,7 @@ export const CourseDetailsPage = () => {
               </div>
             </div>
 
-            {/* Plan price summary. Plans are chosen and paid for in the Course access section. */}
+            {/* Plan price summary */}
             {!isEnrolled && (
               <div className="pt-2 border-t border-[#E6E8EC] space-y-1">
                 {lowestPlan ? (
@@ -402,24 +389,8 @@ export const CourseDetailsPage = () => {
               </div>
             )}
 
-            {/* CTA Buttons (Minimized Border Radius: rounded-md) */}
-            <div className="pt-2">
-              {!isAuthenticated ? (
-                /* Not logged in */
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold text-[#0A1D3F] text-center">
-                    Sign in with a verified student account to join
-                  </p>
-                  <Link
-                    to="/login"
-                    className="w-full py-2.5 px-3 rounded-md bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 text-center cursor-pointer"
-                  >
-                    <span>Sign in to Join</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              ) : isEnrolled ? (
-                /* Already enrolled */
+            {isEnrolled && (
+              <div className="pt-2">
                 <Link
                   to={`/coaching/${course.id}/dashboard`}
                   className="w-full py-2.5 px-3 rounded-md bg-[#17B26A] hover:bg-[#067647] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 text-center cursor-pointer"
@@ -427,24 +398,8 @@ export const CourseDetailsPage = () => {
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Go to Course Dashboard</span>
                 </Link>
-              ) : (
-                /* Logged in, not yet enrolled - take the student to the Course access section */
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={showCourseAccess}
-                    className="w-full py-2.5 px-3 rounded-md bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-98 cursor-pointer"
-                  >
-                    <span>View approved plans</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#667085]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#17B26A]" />
-                    <span>Choose a plan in the Course access section</span>
-                  </div>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

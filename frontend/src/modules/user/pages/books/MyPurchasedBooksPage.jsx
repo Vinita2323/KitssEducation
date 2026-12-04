@@ -71,12 +71,12 @@ export const MyPurchasedBooksPage = () => {
             My Books
           </h1>
           <p className="text-xs sm:text-sm text-[#667085] mt-0.5">
-            Books you have purchased — open any title to keep reading
+            Books you have purchased or claimed — open any title to keep reading
           </p>
         </div>
         {!loading && books.length > 0 && (
           <span className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#17B26A]/10 text-[#17B26A]">
-            {books.length} purchased
+            {books.length} in library
           </span>
         )}
       </div>
@@ -87,8 +87,8 @@ export const MyPurchasedBooksPage = () => {
       ) : books.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="No purchased books yet"
-          description="Pay for a book from the catalog and it will appear here."
+          title="No books in your library yet"
+          description="Claim a free book or purchase one from the catalog and it will appear here."
           actionText="Browse Books"
           onAction={() => navigate("/books")}
         />
@@ -99,6 +99,7 @@ export const MyPurchasedBooksPage = () => {
             const progress = book.readingState;
             const classText = formatClassLabel(book.class);
             const showCover = Boolean(book.coverUrl && !failedCovers[book.id]);
+            const isFree = book.isFree === true || Number(book.price) === 0;
             return (
               <div
                 key={book.id}
@@ -130,7 +131,7 @@ export const MyPurchasedBooksPage = () => {
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#17B26A]/10 text-[#17B26A]">
                         <CheckCircle2 className="w-3 h-3" />
-                        Purchased
+                        {isFree ? "Free E-Book" : "Purchased"}
                       </span>
                       <span className="text-[10px] text-[#667085]">
                         {[book.subject, classText, book.board].filter(Boolean).join(" • ")}
