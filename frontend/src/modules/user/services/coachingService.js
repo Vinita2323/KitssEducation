@@ -136,6 +136,7 @@ export const coachingService = {
       progressPercentage: e.progressPercentage,
       completedLectures: e.completedLectures,
       lastLessonId: e.lastLessonId,
+      nextLessonId: e.nextLessonId,
       enrollment: e
     }));
   },

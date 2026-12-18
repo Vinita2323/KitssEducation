@@ -112,11 +112,13 @@ export const MyOrdersPage = () => {
       </div>
 
       {error && <p role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">{error}</p>}
-      <div className="flex gap-3 text-xs items-center">
-        <button className="px-2.5 py-1 rounded-lg border border-[#E6E8EC] bg-white disabled:opacity-40 cursor-pointer" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous orders</button>
-        <span className="text-[#667085]">Page {page}</span>
-        <button className="px-2.5 py-1 rounded-lg border border-[#E6E8EC] bg-white disabled:opacity-40 cursor-pointer" disabled={orders.length < 20} onClick={() => setPage(p => p + 1)}>Next orders</button>
-      </div>
+      {(orders.length > 0 || page > 1) && (
+        <div className="flex gap-3 text-xs items-center">
+          <button className="px-2.5 py-1 rounded-lg border border-[#E6E8EC] bg-white disabled:opacity-40 cursor-pointer" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous orders</button>
+          <span className="text-[#667085]">Page {page}</span>
+          <button className="px-2.5 py-1 rounded-lg border border-[#E6E8EC] bg-white disabled:opacity-40 cursor-pointer" disabled={orders.length < 20} onClick={() => setPage(p => p + 1)}>Next orders</button>
+        </div>
+      )}
       {/* Orders List */}
       {loading ? (
         <SkeletonLoader type="card" count={3} />

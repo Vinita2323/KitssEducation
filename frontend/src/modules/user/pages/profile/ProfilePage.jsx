@@ -166,13 +166,17 @@ export const ProfilePage = () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mt-1.5">
-              <span className="px-2 py-0.2 rounded-md text-[10px] font-bold bg-[#0A1D3F] text-white">
-                {user.board}
-              </span>
-              <span className="px-2 py-0.2 rounded-md text-[10px] font-bold bg-[#FF8A00]/15 text-[#FF8A00]">
-                {user.class}
-              </span>
-              <span className="text-[10px] text-[#667085] font-medium">
+              {user.board && (
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#0A1D3F] text-white">
+                  {user.board}
+                </span>
+              )}
+              {user.class && (
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FF8A00]/15 text-[#FF8A00]">
+                  {user.class}
+                </span>
+              )}
+              <span className="text-[11px] text-[#667085] font-medium">
                 {user.createdAt ? 'Joined ' + new Date(user.createdAt).toLocaleDateString('en-IN') : 'Account details'}
               </span>
             </div>
@@ -259,7 +263,19 @@ export const ProfilePage = () => {
           </h3>
 
           <div className="space-y-1.5">
-            <Link to="/my-applications" className="block border rounded-xl p-3 font-semibold text-sm">My applications</Link>
+            <Link
+              to="/my-applications"
+              className="w-full flex items-center justify-between p-2.5 bg-[#F7F8FA] hover:bg-gray-100 rounded-xl border border-[#E6E8EC] text-left transition"
+            >
+              <div className="flex items-center gap-2.5">
+                <GraduationCap className="w-3.5 h-3.5 text-[#0A1D3F]" />
+                <div>
+                  <h4 className="text-xs font-bold text-[#0A1D3F]">My applications</h4>
+                  <p className="text-[10px] text-[#667085]">Track admission enquiries</p>
+                </div>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            </Link>
             <button
               type="button"
               onClick={() => setShowPasswordModal(true)}

@@ -523,6 +523,7 @@ export function createCoachingService({
           const courseLessons = lessons.filter(l => same(l.courseId, r.courseId));
           const mine = progress.filter(p => same(p.userId, r.userId) && same(p.courseId, r.courseId) && courseLessons.some(l => same(l._id, p.lessonId)));
           const completed = mine.filter(p => currentProgress(p, courseLessons.find(l => same(l._id, p.lessonId)))?.status === 'completed').length;
+          const nextIncomplete = courseLessons.find(l => currentProgress(mine.find(p => same(p.lessonId, l._id)), l)?.status !== 'completed');
           const order = orders.find(o => service.paidOrderMatches(o, r)) ?? null;
           const manualOk = r.source === 'manual' ? await commerce.business.manualValid(r) : false;
           return {
@@ -531,6 +532,7 @@ export function createCoachingService({
             progressPercentage: courseLessons.length ? Math.round(completed / courseLessons.length * 100) : 0,
             completedLectures: completed,
             lastLessonId: mine[0] ? String(mine[0].lessonId) : null,
+            nextLessonId: nextIncomplete ? String(nextIncomplete._id) : null,
             lastActivityAt: mine[0]?.lastActivityAt,
             auditHistory: admin ? (await authService.models.AuditLog.find({
               subjectId: String(r._id)

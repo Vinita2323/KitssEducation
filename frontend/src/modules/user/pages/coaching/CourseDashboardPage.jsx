@@ -162,7 +162,7 @@ export const CourseDashboardPage = () => {
         />
 
         {/* Right Main Content Area */}
-        <main className="flex-1 min-w-0 w-full space-y-3 sm:space-y-3.5">
+        <div className="flex-1 min-w-0 w-full space-y-3 sm:space-y-3.5">
           {/* Expiry Warning Alert (when Expired or Expiring Soon) */}
           {(course.isExpired || (course.daysRemaining !== undefined && course.daysRemaining <= 15)) && (
             <CourseExpiry
@@ -345,7 +345,7 @@ export const CourseDashboardPage = () => {
               enrolledCourses={allEnrolled}
             />
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

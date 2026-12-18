@@ -219,7 +219,7 @@ export const LecturePlayerPage = () => {
 
   return (
     <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5">
-      <nav className="flex flex-wrap gap-3 text-xs">{(()=>{const lessons=(course.subjectsData??[]).flatMap(s=>s.lectures??[]).filter(l=>!l.isLocked),index=lessons.findIndex(l=>l.id===lectureId);return <>{index>0&&<Link to={`/coaching/${courseId}/lecture/${lessons[index-1].id}`}>Previous lesson</Link>}{index>=0&&index<lessons.length-1&&<Link to={`/coaching/${courseId}/lecture/${lessons[index+1].id}`}>Next lesson</Link>}</>;})()}</nav>
+      <nav className="flex flex-wrap gap-2 text-xs">{(()=>{const lessons=(course.subjectsData??[]).flatMap(s=>s.lectures??[]).filter(l=>!l.isLocked),index=lessons.findIndex(l=>l.id===lectureId);return <>{index>0&&<Link className="px-3 py-1.5 rounded-lg bg-white border border-[#E6E8EC] hover:border-[#FF8A00] text-[#0A1D3F] font-semibold shadow-2xs transition" to={`/coaching/${courseId}/lecture/${lessons[index-1].id}`}>&larr; Previous lesson</Link>}{index>=0&&index<lessons.length-1&&<Link className="px-3 py-1.5 rounded-lg bg-white border border-[#E6E8EC] hover:border-[#FF8A00] text-[#0A1D3F] font-semibold shadow-2xs transition ml-auto" to={`/coaching/${courseId}/lecture/${lessons[index+1].id}`}>Next lesson &rarr;</Link>}</>;})()}</nav>
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#E6E8EC]">
         <div className="flex items-center gap-3 min-w-0">

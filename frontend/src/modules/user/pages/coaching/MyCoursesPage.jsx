@@ -157,7 +157,7 @@ export const MyCoursesPage = () => {
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[#667085]">
                     <span className="flex items-center gap-1 font-semibold text-[#0A1D3F]">
                       <BookOpen className="w-3.5 h-3.5 text-[#FF8A00]" />
-                      {course.totalBooksCount || course.booksCount} Study Materials
+                      {course.totalBooksCount || course.booksCount} {(course.totalBooksCount || course.booksCount) === 1 ? 'Study Material' : 'Study Materials'}
                     </span>
 
                     {(() => {
@@ -217,9 +217,9 @@ export const MyCoursesPage = () => {
                     </>
                   ) : (
                     <>
-                      {course.lastLessonId && (
+                      {(course.nextLessonId || course.lastLessonId) && (
                         <Link
-                          to={`/coaching/${course.id}/lecture/${course.lastLessonId}`}
+                          to={`/coaching/${course.id}/lecture/${course.nextLessonId || course.lastLessonId}`}
                           className="flex-1 py-2 px-3 rounded-md bg-[#FF8A00] hover:bg-[#E67C00] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
                         >
                           <span>Resume Lesson</span>
@@ -230,7 +230,7 @@ export const MyCoursesPage = () => {
                         to={`/coaching/${course.id}/dashboard`}
                         className="flex-1 py-2 px-3 rounded-md bg-[#0A1D3F] hover:bg-[#133C8B] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
                       >
-                        <span>{course.lastLessonId ? "Dashboard" : "Continue Learning"}</span>
+                        <span>{(course.nextLessonId || course.lastLessonId) ? "Dashboard" : "Continue Learning"}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </>
