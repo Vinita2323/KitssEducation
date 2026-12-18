@@ -92,10 +92,12 @@ export const HeroBannerCarousel = () => {
           <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-4">
             <div className="max-w-md sm:max-w-lg space-y-1.5 sm:space-y-2">
               {/* Badge Tag */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-xs">
-                <TagIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>{activeBanner.tag}</span>
-              </div>
+              {activeBanner.tag && (
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-xs">
+                  <TagIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{activeBanner.tag}</span>
+                </div>
+              )}
 
               {/* Title */}
               <h2 className="text-base sm:text-2xl font-black tracking-tight leading-tight sm:leading-snug drop-shadow-xs">
@@ -109,25 +111,25 @@ export const HeroBannerCarousel = () => {
 
               {/* Action Button & Subtle Desktop Navigation */}
               <div className="pt-1.5 flex items-center gap-2.5">
-                {activeBanner.link?.type === 'external' ? (
+                {activeBanner.link?.type === 'external' && activeBanner.ctaLink ? (
                   <a
                     href={activeBanner.ctaLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#0A1D3F] text-xs sm:text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95 group cursor-pointer"
                   >
-                    <span>{activeBanner.ctaText}</span>
+                    <span>{activeBanner.ctaText || 'Explore'}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#FF8A00] group-hover:translate-x-1 transition-transform" />
                   </a>
-                ) : (
+                ) : (activeBanner.ctaText || activeBanner.ctaLink) ? (
                   <Link
                     to={activeBanner.ctaLink || '/books'}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#0A1D3F] text-xs sm:text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95 group cursor-pointer"
                   >
-                    <span>{activeBanner.ctaText}</span>
+                    <span>{activeBanner.ctaText || 'Explore'}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#FF8A00] group-hover:translate-x-1 transition-transform" />
                   </Link>
-                )}
+                ) : null}
 
                 {/* Compact Desktop Arrows */}
                 <div className="hidden sm:flex items-center gap-1.5 ml-1">

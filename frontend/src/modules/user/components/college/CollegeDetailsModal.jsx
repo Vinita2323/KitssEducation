@@ -64,6 +64,9 @@ export const CollegeDetailsModal = ({ college: selectedCollege, isOpen, onClose,
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={college.name || 'Institution details'}
         className="bg-white rounded-xl border border-slate-200/90 max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl relative flex flex-col my-auto"
         onClick={(e) => e.stopPropagation()}
       >

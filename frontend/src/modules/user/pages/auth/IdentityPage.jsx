@@ -50,7 +50,10 @@ export function IdentityPage({ invitation = false, verify = false }) {
   }
   const input = 'w-full p-2.5 bg-[#F7F8FA] border border-[#E6E8EC] rounded-xl text-sm';
   return <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E6E8EC] shadow-sm max-w-md mx-auto space-y-4">
-    <h2 className="text-xl font-bold text-[#0A1D3F]">{mode === 'verify' ? 'Verify your email' : invitation ? 'Accept staff invitation' : 'Create student account'}</h2>
+    <div className="flex justify-center">
+      <img src="/KitssLogo.png" alt="KITSS Education" className="h-11 w-auto object-contain" />
+    </div>
+    <h2 className="text-xl font-bold text-[#0A1D3F] text-center">{mode === 'verify' ? 'Verify your email' : invitation ? 'Accept staff invitation' : 'Create student account'}</h2>
     <p className="text-xs text-[#667085]">{mode === 'verify' ? (invitation ? 'Step 2 of 2: Enter the 6-digit verification code sent to your staff email.' : 'Enter the email code. Verification grants no paid access.') : invitation ? 'Step 1 of 2: Choose your staff password. We will send a 6-digit confirmation code to your email next.' : 'Use a password of 6 to 128 characters. Email verification is required.'}</p>
     {missingInvite && <p role="alert" className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 font-medium">This invitation link is incomplete or expired. Ask your administrator to resend the invitation email.</p>}
     {message && <p role="status" className="text-sm text-emerald-700 font-medium">{message}</p>}
@@ -75,6 +78,6 @@ export function IdentityPage({ invitation = false, verify = false }) {
       <button disabled={busy || missingInvite} className="w-full bg-[#0A1D3F] text-white rounded-xl p-3 disabled:opacity-50">{busy ? 'Please wait…' : mode === 'verify' ? 'Verify email' : invitation ? 'Set password' : 'Create account'}</button>
     </form>
     {mode === 'verify' && <button disabled={busy || !email} onClick={resend} className="text-xs text-[#FF8A00]">Resend code (60-second cooldown)</button>}
-    <Link to={invitation || location.state?.staff ? '/admin/login' : '/login'} className="block text-sm text-[#FF8A00]">Back to login</Link>
+    <Link to={invitation || location.state?.staff ? '/admin/login' : '/login'} className="block text-center text-xs font-semibold text-[#FF8A00] hover:underline pt-1">Back to login</Link>
   </div>;
 }

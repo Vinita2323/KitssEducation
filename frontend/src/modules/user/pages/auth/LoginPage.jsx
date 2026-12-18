@@ -30,7 +30,7 @@ export const LoginPage = ({ staff = false }) => {
     setErrorMessage("");
 
     if (!userId.trim()) {
-      setErrorMessage(staff ? "Please enter your staff email." : "Please enter your Student User ID.");
+      setErrorMessage(staff ? "Please enter your staff email." : "Please enter your Email or Student ID.");
       return;
     }
     if (!password.trim()) {
@@ -166,12 +166,20 @@ export const LoginPage = ({ staff = false }) => {
 
       <Link to="/account/verify" state={{ staff }} className="block text-center text-xs text-[#FF8A00] mt-3">Verify email / resend code</Link>
       {/* Register Link */}
-      {!staff && <div className="text-center pt-3 mt-3 border-t border-[#F0F2F5] text-xs text-[#667085]">
-        Don't have an account?{" "}
-        <Link to="/account/create" className="font-semibold text-[#FF8A00] hover:underline">
-          Register
-        </Link>
-      </div>}
+      {!staff ? (
+        <div className="text-center pt-3 mt-3 border-t border-[#F0F2F5] text-xs text-[#667085]">
+          Don't have an account?{" "}
+          <Link to="/account/create" className="font-semibold text-[#FF8A00] hover:underline">
+            Register
+          </Link>
+        </div>
+      ) : (
+        <div className="text-center pt-3 mt-3 border-t border-[#F0F2F5] text-xs text-[#667085]">
+          <Link to="/home" className="font-semibold text-[#0A1D3F] hover:text-[#FF8A00] hover:underline">
+            &larr; Back to Student Portal
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

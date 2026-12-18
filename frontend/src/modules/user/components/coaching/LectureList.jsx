@@ -67,7 +67,7 @@ export const LectureList = ({
                       {subj.subjectName}
                     </h3>
                     <span className="text-[10px] font-semibold text-[#667085] bg-[#F7F8FA] px-1.5 py-0.2 rounded border border-[#E6E8EC]">
-                      {totalLecs} Lectures
+                      {totalLecs} {totalLecs === 1 ? 'Lecture' : 'Lectures'}
                     </span>
                   </div>
 

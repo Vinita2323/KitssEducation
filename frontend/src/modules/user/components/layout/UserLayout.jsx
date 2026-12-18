@@ -108,9 +108,11 @@ export const UserLayout = () => {
                 <li><Link to="/profile" className="hover:text-[#FF8A00]">Student Account</Link></li>
                 <li><Link to="/orders" className="hover:text-[#FF8A00]">Orders & Receipts</Link></li>
                 <li><Link to="/settings" className="hover:text-[#FF8A00]">Security & Settings</Link></li>
-                <li className="text-xs text-[#0A1D3F] font-semibold pt-1">
-                  {publicSettings.support?.phone || "Support phone not configured"}
-                </li>
+                {publicSettings.support?.phone && (
+                  <li className="text-xs text-[#0A1D3F] font-semibold pt-1">
+                    {publicSettings.support.phone}
+                  </li>
+                )}
                 {publicSettings.support?.email && <li className="text-xs break-all">{publicSettings.support.email}</li>}
                 {publicSettings.support?.hours && <li className="text-xs">{publicSettings.support.hours}</li>}
                 {publicSettings.support?.address && <li className="text-xs">{publicSettings.support.address}</li>}

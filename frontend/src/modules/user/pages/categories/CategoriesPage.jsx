@@ -2,7 +2,7 @@ import { resolveCategoryCards, categoryThemes } from './categoryCards';
 import { usePublishedContent, PublishedSections } from '../../components/common/PublishedContent';
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Globe, Library, Users,
   Video,
@@ -110,19 +110,11 @@ export const CategoriesPage = () => {
 
       {/* Category Tabs Grid - Only Tabs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
-        <AnimatePresence mode="popLayout">
-          {filteredTabs.map((cat, idx) => {
-            const Icon = cat.icon;
+        {filteredTabs.map((cat) => {
+          const Icon = cat.icon;
 
-            return (
-              <motion.div
-                key={cat.id}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.15, delay: idx * 0.02 }}
-              >
+          return (
+            <div key={cat.id}>
                 <Link
                   to={cat.path}
                   className={`group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs transition-all duration-200 ${cat.cardBg} cursor-pointer block`}
@@ -173,10 +165,9 @@ export const CategoriesPage = () => {
                     <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                   </div>
                 </Link>
-              </motion.div>
+              </div>
             );
           })}
-        </AnimatePresence>
 
         {filteredTabs.length === 0 && (
           <div className="col-span-full text-center py-10 bg-white rounded-2xl border border-slate-200/80">

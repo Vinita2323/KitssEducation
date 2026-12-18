@@ -44,6 +44,17 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       cspPlugin(env.VITE_API_BASE_URL),
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'ui-vendor': ['framer-motion', 'lucide-react'],
+            'firebase-vendor': ['firebase/app', 'firebase/messaging'],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/api': {

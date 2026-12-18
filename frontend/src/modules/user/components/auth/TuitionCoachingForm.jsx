@@ -273,7 +273,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   {/* 1. Student Name */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      1. Student Full Name *
+                      Student Full Name *
                     </label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -294,7 +294,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        2. Student Father's Name *
+                        Student Father's Name *
                       </label>
                       <input
                         type="text"
@@ -310,7 +310,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        3. Student Mother's Name *
+                        Student Mother's Name *
                       </label>
                       <input
                         type="text"
@@ -329,7 +329,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        4. Student Date of Birth *
+                        Student Date of Birth *
                       </label>
                       <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -347,7 +347,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        17. Email ID *
+                        Email ID *
                       </label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -369,7 +369,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        14. Student Contact No. *
+                        Student Contact No. *
                       </label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -389,7 +389,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-xs font-bold text-[#0A1D3F]">
-                          15. WhatsApp No.
+                          WhatsApp No.
                         </label>
                         <label className="text-[10px] text-[#FF8A00] font-semibold flex items-center gap-1 cursor-pointer">
                           <input
@@ -418,7 +418,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   {/* 16. Guardian Contact No */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      16. Guardian Contact No. *
+                      Guardian Contact No. *
                     </label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -466,7 +466,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        5. Student Class *
+                        Student Class *
                       </label>
                       <SearchableSelect disabled={locked}
                         options={CLASSES}
@@ -480,7 +480,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        6. Student Study Board *
+                        Student Study Board *
                       </label>
                       <SearchableSelect disabled={locked}
                         options={BOARDS}
@@ -496,7 +496,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   {/* 11. School Name */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      11. School Name *
+                      School Name *
                     </label>
                     <div className="relative">
                       <School className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -516,7 +516,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   {/* 12. School Address */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      12. School Address *
+                      School Address *
                     </label>
                     <textarea
                       rows="2"
@@ -561,7 +561,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        7. State Name *
+                        State Name *
                       </label>
                       <SearchableSelect disabled={locked}
                         options={INDIAN_STATES}
@@ -576,7 +576,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        8. District *
+                        District *
                       </label>
                       <input
                         type="text"
@@ -594,7 +594,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   {/* 9. Pin Code */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      9. Pin Code *
+                      Pin Code *
                     </label>
                     <input
                       type="text"
@@ -612,7 +612,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   {/* 10. Address */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      10. Address (Current / Correspondence) *
+                      Address (Current / Correspondence) *
                     </label>
                     <input
                       type="text"
@@ -630,7 +630,7 @@ export const TuitionCoachingForm = ({ onBack }) => {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-bold text-[#0A1D3F]">
-                        13. Home Address (Permanent) *
+                        Home Address (Permanent) *
                       </label>
                       <label className="text-[10px] text-[#FF8A00] font-semibold flex items-center gap-1 cursor-pointer">
                         <input

@@ -311,7 +311,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                       />
                     </div>
                     <div className="col-span-3">
-                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">1. Full Name *</label>
+                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">Full Name *</label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                         <input
@@ -331,7 +331,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                   {/* 2. Age & Date of Birth */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">2. Date of Birth *</label>
+                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">Date of Birth *</label>
                       <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                         <input
@@ -363,7 +363,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
 
                   {/* 3. Study Language */}
                   <div>
-                    <label className="block text-xs font-bold text-[#0A1D3F] mb-1">3. Study / Teaching Language *</label>
+                    <label className="block text-xs font-bold text-[#0A1D3F] mb-1">Study / Teaching Language *</label>
                     <SearchableSelect disabled={locked}
                       options={STUDY_LANGUAGES}
                       value={formData.studyLanguage}
@@ -376,7 +376,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                   {/* 5. Contact Number & 7. Email */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">5. Contact Number (Calling) *</label>
+                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">Contact Number (Calling) *</label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                         <input
@@ -394,7 +394,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">7. Email ID *</label>
+                      <label className="block text-xs font-bold text-[#0A1D3F] mb-1">Email ID *</label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                         <input
@@ -414,7 +414,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                   {/* 6. WhatsApp Number */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-[#0A1D3F]">6. WhatsApp Number *</label>
+                      <label className="text-xs font-bold text-[#0A1D3F]">WhatsApp Number *</label>
                       <label className="text-[11px] text-slate-500 flex items-center gap-1 cursor-pointer select-none">
                         <input
                           type="checkbox"
@@ -455,7 +455,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                   className="space-y-3"
                 >
                   <div className="pb-1.5 border-b border-slate-100">
-                    <h2 className="text-xs sm:text-sm font-bold text-[#0A1D3F]">4 & 11. Experience & Coaching Details</h2>
+                    <h2 className="text-xs sm:text-sm font-bold text-[#0A1D3F]">2. Experience & Coaching Details</h2>
                     <p className="text-[11px] text-slate-500">Institute details, start/end dates, coaching courses & total experience.</p>
                   </div>
 
@@ -577,7 +577,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                   {/* 11. Experience in Coaching */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      11. Total Experience in Coaching / Teaching *
+                      Total Experience in Coaching / Teaching *
                     </label>
                     <SearchableSelect disabled={locked}
                       options={EXPERIENCE_YEARS}
@@ -603,7 +603,7 @@ export const TeacherProfessorForm = ({ onBack }) => {
                   className="space-y-3"
                 >
                   <div className="pb-1.5 border-b border-slate-100">
-                    <h2 className="text-xs sm:text-sm font-bold text-[#0A1D3F]">8, 9 & 10. Document Verification Copies</h2>
+                    <h2 className="text-xs sm:text-sm font-bold text-[#0A1D3F]">3. Document Verification Copies</h2>
                     <p className="text-[11px] text-slate-500">Upload passport photo, experience certificate / ID card & Aadhar card copy.</p>
                   </div>
 

@@ -15,6 +15,7 @@ import {
   LayoutDashboard
 } from "lucide-react";
 import { coachingService } from "../../services/coachingService";
+import { formatClassLabel } from "../../services/bookService";
 import { CoachingSidebar } from "../../components/coaching/CoachingSidebar";
 import { LectureList } from "../../components/coaching/LectureList";
 import { BookList } from "../../components/coaching/BookList";
@@ -124,20 +125,26 @@ export const CourseDashboardPage = () => {
   const completedCount = course.completedLectures || 0;
   const totalCount = course.totalLecturesCount || course.lecturesCount || 0;
   const progressPct = course.progressPercentage || 0;
+  const nextEntry = (course.subjectsData || [])
+    .flatMap(subj => (subj.lectures || []).map(lec => ({ lec, subjectName: subj.subjectName })))
+    .find(({ lec }) => !lec.isLocked && !lec.isCompleted)
+    || (course.subjectsData || [])
+      .flatMap(subj => (subj.lectures || []).map(lec => ({ lec, subjectName: subj.subjectName })))
+      .find(({ lec }) => !lec.isLocked);
 
   return (
     <div className="max-w-7xl mx-auto space-y-3 sm:space-y-4">
       {/* Top Breadcrumb & Access Status */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <Link
           to="/coaching/my-courses"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#667085] hover:text-[#0A1D3F] transition"
+          className="md:hidden inline-flex items-center gap-1.5 text-xs font-bold text-[#667085] hover:text-[#0A1D3F] transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>My Courses</span>
         </Link>
 
-        <span className="text-[11px] font-bold text-[#17B26A] bg-[#17B26A]/10 px-2.5 py-0.5 rounded flex items-center gap-1">
+        <span className="ml-auto text-[11px] font-bold text-[#17B26A] bg-[#17B26A]/10 px-2.5 py-0.5 rounded flex items-center gap-1">
           <ShieldCheck className="w-3 h-3" />
           <span>{course.isEnrolled ? "Access Active" : course.enrollment?.state || "Enrollment required"}</span>
         </span>
@@ -171,12 +178,16 @@ export const CourseDashboardPage = () => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0A1D3F] text-white">
-                    {course.board}
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F7F8FA] text-[#0A1D3F] border border-[#E6E8EC]">
-                    Class {course.class}
-                  </span>
+                  {course.board && (
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0A1D3F] text-white">
+                      {course.board}
+                    </span>
+                  )}
+                  {course.class && (
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F7F8FA] text-[#0A1D3F] border border-[#E6E8EC]">
+                      {formatClassLabel(course.class)}
+                    </span>
+                  )}
                 </div>
                 <h1 className="text-base sm:text-lg font-black text-[#0A1D3F] mt-1 leading-snug">
                   {course.title}
@@ -211,6 +222,21 @@ export const CourseDashboardPage = () => {
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
+              {nextEntry && !course.isExpired && (
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] text-[#667085] truncate">
+                    Up next: <strong className="text-[#0A1D3F]">{nextEntry.lec.title}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLecture(nextEntry.lec, nextEntry.subjectName)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF8A00] hover:bg-[#E67C00] text-white text-xs font-bold shadow-2xs transition cursor-pointer shrink-0"
+                  >
+                    <Video className="w-3.5 h-3.5" />
+                    <span>{completedCount > 0 ? 'Continue Learning' : 'Start First Lesson'}</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

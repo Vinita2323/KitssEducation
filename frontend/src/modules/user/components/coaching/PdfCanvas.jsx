@@ -109,14 +109,16 @@ export function PdfCanvas({ url, pageCount, page, zoom = 100, title = 'Secure PD
   return <section ref={containerRef} className="w-full min-w-0 space-y-2" aria-label={title}>
     {page === undefined && <div className="flex flex-wrap items-center gap-3 text-xs"><button disabled={localPage <= 1} onClick={() => setLocalPage(p => p - 1)}>Previous PDF page</button><span>Page {localPage} / {pageCount}</span><button disabled={localPage >= pageCount} onClick={() => setLocalPage(p => p + 1)}>Next PDF page</button></div>}
     {error ? <p role="alert" className="p-3 bg-amber-50 border rounded-xl text-sm">{error}</p> : !ready && <p role="status" className="p-3 text-sm">Rendering PDF page…</p>}
-    <div className="max-w-full overflow-auto rounded-xl border bg-slate-100 p-1">
-      <div ref={pageRef} className="kitss-pdf-page" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+    <div className="max-w-full overflow-auto rounded-2xl border border-[#E6E8EC] bg-slate-200/70 p-2 sm:p-4 flex justify-center">
+      <div ref={pageRef} className="kitss-pdf-page shadow-md rounded-xs overflow-hidden" style={{ visibility: ready ? 'visible' : 'hidden' }}>
         <canvas ref={canvasRef} role="img" aria-label={title + ', page ' + currentPage} data-rendered-page={ready ? currentPage : undefined} className="bg-white" />
         <div ref={textRef} className="kitss-pdf-text" aria-hidden="true" />
       </div>
     </div>
-    {textError && <p role="status" className="text-xs">{textError}</p>}
-    {ready && <details className="select-text text-sm bg-white border rounded-xl p-3"><summary className="cursor-pointer">Accessible page text</summary><div aria-label={'PDF page ' + currentPage + ' text'} className="whitespace-pre-wrap break-words mt-2">{pageText || 'No embedded text on this page. Image-only pages require an accessible source document; OCR is not provided.'}</div></details>}
-    <a className="text-xs underline" href={url + '#page=' + currentPage} target="_blank" rel="noreferrer">Open original PDF in browser</a>
+    {textError && <p role="status" className="text-xs text-[#64748B]">{textError}</p>}
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+      {ready ? <details className="select-text bg-white border border-[#E6E8EC] rounded-xl px-3 py-2 flex-1 min-w-[200px]"><summary className="cursor-pointer font-medium text-[#0A1D3F]">Accessible page text</summary><div aria-label={'PDF page ' + currentPage + ' text'} className="whitespace-pre-wrap break-words mt-2 text-[#334155]">{pageText || 'No embedded text on this page. Image-only pages require an accessible source document; OCR is not provided.'}</div></details> : <span />}
+      <a className="font-medium text-[#0A1D3F] hover:text-[#FF8A00] underline shrink-0" href={url + '#page=' + currentPage} target="_blank" rel="noreferrer">Open original PDF in browser</a>
+    </div>
   </section>;
 }

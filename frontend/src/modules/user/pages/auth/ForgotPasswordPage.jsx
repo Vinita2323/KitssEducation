@@ -44,14 +44,14 @@ export const ForgotPasswordPage = () => {
           Forgot Password?
         </h2>
         <p className="text-xs sm:text-sm text-[#667085] mt-1">
-          Enter your registered registered email address to receive an OTP.
+          Enter your registered email address to receive an OTP.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-bold text-[#0A1D3F] mb-1.5">
-            registered email
+            Registered Email
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -61,7 +61,7 @@ export const ForgotPasswordPage = () => {
               type="email"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="e.g. KITSS20261084 or student@example.com"
+              placeholder="e.g. student@example.com"
               className="w-full pl-10 pr-4 py-2.5 bg-[#F7F8FA] border border-[#E6E8EC] rounded-xl text-xs sm:text-sm text-[#0A1D3F] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A1D3F]/20 focus:border-[#0A1D3F] transition"
               required
             />
@@ -138,6 +138,15 @@ export const ResetPasswordPage = () => {
           Enter the 6-digit OTP and choose your new password.
         </p>
       </div>
+
+      {!location.state?.challengeId && (
+        <div role="alert" className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          Your reset session has expired or was opened directly.{" "}
+          <Link to="/forgot-password" state={{ staff: location.state?.staff === true }} className="font-bold underline">
+            Request a new OTP
+          </Link>.
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

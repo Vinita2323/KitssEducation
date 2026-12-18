@@ -284,8 +284,10 @@ export const AdmissionApplicationModal = ({
             </h3>
           </div>
           <button
+            type="button"
+            aria-label="Close modal"
             onClick={handleModalClose}
-            className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+            className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

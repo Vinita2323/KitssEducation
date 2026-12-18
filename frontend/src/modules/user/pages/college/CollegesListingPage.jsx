@@ -153,20 +153,30 @@ export const CollegesListingPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-[#E6E8EC]/60">
           {/* 0. Network Filter */}
           <div className="space-y-1 min-w-0">
-            <label htmlFor="college-network-select" className="text-[11px] font-bold text-[#0A1D3F] uppercase tracking-wider flex items-center gap-1.5 truncate">
+            <label className="text-[11px] font-bold text-[#0A1D3F] uppercase tracking-wider flex items-center gap-1.5 truncate">
               <Building className="w-3.5 h-3.5 text-[#0A1D3F] shrink-0" />
               <span>Institution network</span>
             </label>
-            <select
-              id="college-network-select"
-              aria-label="Institution network"
-              className="w-full px-3 py-2 bg-[#F7F8FA] border border-[#E6E8EC] rounded-lg text-xs sm:text-sm text-[#0A1D3F] font-medium focus:outline-none focus:border-[#FF8A00] transition cursor-pointer"
+            <FilterSelect
+              label="Institution network"
+              allValue="all"
+              triggerSize="py-2 rounded-lg"
               value={network}
-              onChange={e=>{setPage(1);setSelectedCategory('All');setSelectedState('All');setSelectedDistrict('All');const next=new URLSearchParams(params);if(e.target.value==='franchise')next.set('network','franchise');else next.delete('network');setParams(next);}}
-            >
-              <option value="all">All institutions</option>
-              <option value="franchise">KITSS Franchises</option>
-            </select>
+              onChange={val => {
+                setPage(1);
+                setSelectedCategory('All');
+                setSelectedState('All');
+                setSelectedDistrict('All');
+                const next = new URLSearchParams(params);
+                if (val === 'franchise') next.set('network', 'franchise');
+                else next.delete('network');
+                setParams(next);
+              }}
+              options={[
+                { value: 'all', label: 'All institutions' },
+                { value: 'franchise', label: 'KITSS Franchises' },
+              ]}
+            />
           </div>
 
           {/* 1. Institution Type / Category Dropdown */}
@@ -243,7 +253,7 @@ export const CollegesListingPage = () => {
       {/* Result Count Header */}
       <div className="flex items-center justify-between px-1 gap-2 flex-wrap">
         <h2 className="text-xs sm:text-sm font-bold text-[#0A1D3F] uppercase tracking-wider truncate">
-          {loading ? "Searching institutions..." : `Showing ${meta?.total ?? 0} Institutions`}
+          {loading ? "Searching institutions..." : `Showing ${meta?.total ?? 0} ${(meta?.total ?? 0) === 1 ? 'Institution' : 'Institutions'}`}
         </h2>
         <div className="flex items-center gap-2">
           {!loading && colleges.length > 0 && (searchQuery || selectedCategory !== "All" || selectedState !== "All" || selectedDistrict !== "All" || network !== "all") && (

@@ -114,9 +114,9 @@ export const CourseDetailsPage = () => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = placeholderImages.course;
             }}
-            className="w-full h-full object-cover opacity-30"
+            className="w-full h-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1D3F] via-[#0A1D3F]/65 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1D3F] via-[#0A1D3F]/85 to-[#0A1D3F]/50" />
         </div>
 
         {/* Compact Banner Details */}
@@ -148,10 +148,10 @@ export const CourseDetailsPage = () => {
           {/* Key Metrics Row */}
           <div className="flex items-center gap-3 sm:gap-5 pt-1 text-xs text-white/90 flex-wrap">
             <span className="flex items-center gap-1 font-semibold">
-              <Video className="w-3.5 h-3.5 text-[#FF8A00]" /> {course.lecturesCount} Lectures
+              <Video className="w-3.5 h-3.5 text-[#FF8A00]" /> {course.lecturesCount} {course.lecturesCount === 1 ? 'Lecture' : 'Lectures'}
             </span>
             <span className="flex items-center gap-1 font-semibold">
-              <BookOpen className="w-3.5 h-3.5 text-[#17B26A]" /> {course.booksCount} Study Materials
+              <BookOpen className="w-3.5 h-3.5 text-[#17B26A]" /> {course.booksCount} {course.booksCount === 1 ? 'Study Material' : 'Study Materials'}
             </span>
             <span className="flex items-center gap-1 font-semibold">
               <Clock className="w-3.5 h-3.5 text-sky-400" /> {course.duration} Validity
@@ -196,7 +196,7 @@ export const CourseDetailsPage = () => {
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm sm:text-base font-bold text-[#0A1D3F]">Course syllabus</h2>
               <span className="text-[11px] font-semibold text-[#667085]">
-                {(course.syllabus?.lessons || []).length} lessons
+                {(course.syllabus?.lessons || []).length} {(course.syllabus?.lessons || []).length === 1 ? 'lesson' : 'lessons'}
               </span>
             </div>
             {(course.syllabus?.sections || []).length > 0 ? (
@@ -209,7 +209,7 @@ export const CourseDetailsPage = () => {
                     <div key={section.key || sIdx} className="rounded-lg border border-[#E6E8EC] overflow-hidden">
                       <div className="bg-[#F7F8FA] px-3 py-2 flex items-center justify-between text-xs font-bold text-[#0A1D3F] border-b border-[#E6E8EC]">
                         <span>{sIdx + 1}. {section.title}</span>
-                        <span className="text-[11px] font-semibold text-[#667085]">{sectionLessons.length} lessons</span>
+                        <span className="text-[11px] font-semibold text-[#667085]">{sectionLessons.length} {sectionLessons.length === 1 ? 'lesson' : 'lessons'}</span>
                       </div>
                       {sectionLessons.length > 0 ? (
                         <div className="divide-y divide-[#E6E8EC]">
@@ -343,7 +343,7 @@ export const CourseDetailsPage = () => {
               <p className="text-xs text-[#667085] leading-relaxed">
                 {isEnrolled
                   ? "You have active access to all video lectures, chapter notes, and study material."
-                  : "Pick any plan above to unlock video lectures and digital study materials."}
+                  : "Sign in or pick a plan above to unlock video lectures and digital study materials."}
               </p>
             </div>
 
@@ -353,13 +353,13 @@ export const CourseDetailsPage = () => {
                 <span className="text-[#667085] flex items-center gap-1.5">
                   <Video className="w-3.5 h-3.5 text-[#133C8B]" /> Video Lectures
                 </span>
-                <span className="font-bold">{course.lecturesCount} Lessons</span>
+                <span className="font-bold">{course.lecturesCount} {course.lecturesCount === 1 ? 'Lesson' : 'Lessons'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#667085] flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-[#FF8A00]" /> Study Materials
                 </span>
-                <span className="font-bold">{course.booksCount} Handbooks</span>
+                <span className="font-bold">{course.booksCount} {course.booksCount === 1 ? 'Handbook' : 'Handbooks'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#667085] flex items-center gap-1.5">

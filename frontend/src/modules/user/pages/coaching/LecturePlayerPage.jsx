@@ -224,9 +224,9 @@ export const LecturePlayerPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#E6E8EC]">
         <div className="flex items-center gap-3 min-w-0">
           <Link
-            to={`/coaching/${courseId}/dashboard`}
+            to={course.isEnrolled ? `/coaching/${courseId}/dashboard` : `/coaching/${courseId}`}
             className="p-2 rounded-xl bg-white border border-[#E6E8EC] hover:bg-[#F7F8FA] text-[#0A1D3F] transition card-shadow shrink-0"
-            title="Back to Course Dashboard"
+            title={course.isEnrolled ? "Back to Course Dashboard" : "Back to Course Details"}
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>

@@ -294,7 +294,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   {/* 1. Name of Student */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      1. Name of Student *
+                      Name of Student *
                     </label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -315,7 +315,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        2. Date of Birth *
+                        Date of Birth *
                       </label>
                       <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -352,7 +352,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        8. Father's Name *
+                        Father's Name *
                       </label>
                       <input
                         type="text"
@@ -368,7 +368,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        9. Mother's Name *
+                        Mother's Name *
                       </label>
                       <input
                         type="text"
@@ -406,7 +406,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        7. Calling No (Mobile) *
+                        Calling No (Mobile) *
                       </label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -426,7 +426,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        5. Email ID *
+                        Email ID *
                       </label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -447,7 +447,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   {/* 6. WhatsApp no */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-[#0A1D3F]">6. WhatsApp No *</label>
+                      <label className="text-xs font-bold text-[#0A1D3F]">WhatsApp No *</label>
                       <label className="text-[11px] text-slate-500 flex items-center gap-1 cursor-pointer select-none">
                         <input
                           type="checkbox"
@@ -476,7 +476,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   {/* 3. Address */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      3. Full Residential Address *
+                      Full Residential Address *
                     </label>
                     <textarea
                       name="address" aria-label="Address"
@@ -494,7 +494,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        4. State *
+                        State *
                       </label>
                       <SearchableSelect disabled={locked}
                         options={INDIAN_STATES}
@@ -507,7 +507,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        4. District *
+                        District *
                       </label>
                       <input
                         type="text"
@@ -523,7 +523,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        4. City *
+                        City *
                       </label>
                       <input
                         type="text"
@@ -539,7 +539,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
 
                     <div>
                       <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                        4. PIN Code *
+                        PIN Code *
                       </label>
                       <input
                         type="text"
@@ -577,7 +577,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   {/* 10. Apply Course name */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      10. Apply Course Name / Target Class *
+                      Apply Course Name / Target Class *
                     </label>
                     <SearchableSelect disabled={locked}
                       options={AVAILABLE_COURSES}
@@ -591,7 +591,7 @@ export const StudyRegistrationForm = ({ onBack }) => {
                   {/* 11. Apply Institute name */}
                   <div>
                     <label className="block text-xs font-bold text-[#0A1D3F] mb-1">
-                      11. Apply Institute / School / College Name *
+                      Apply Institute / School / College Name *
                     </label>
                     <div className="relative">
                       <School className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />

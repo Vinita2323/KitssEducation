@@ -69,7 +69,7 @@ export function AdminCoachingPage() {
   const { can } = useAuth(),
     [rows, setRows] = useState([]), [course, setCourse] = useState(null), [detail, setDetail] = useState(null), [kind, setKind] = useState('courses'),
     [form, setForm] = useState(null), [editing, setEditing] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false),
-    [version, setVersion] = useState(0), [page, setPage] = useState(1), [total, setTotal] = useState(0), [q, setQ] = useState(''), [dialog, setDialog] = useState(null), [editorKind, setEditorKind] = useState('courses'),
+    [version, setVersion] = useState(0), [page, setPage] = useState(1), [total, setTotal] = useState(0), [q, setQ] = useState(''), [dialog, setDialog] = useState(null), [editorKind, setEditorKind] = useState('courses'), [courseTab, setCourseTab] = useState('basics'), [lessonTab, setLessonTab] = useState('details'),
     [choices, setChoices] = useState({ language: [], subject: [], board: [], class: [], state: [], category: [], faculty: [], books: [] });
   const [choiceErrors, setChoiceErrors] = useState({}), [choiceLoading, setChoiceLoading] = useState({}), [choiceVersion, setChoiceVersion] = useState(0);
   const base = kind === 'courses' ? '/admin/coaching/courses' : '/admin/coaching/courses/' + course.id + '/' + kind;
@@ -114,6 +114,8 @@ export function AdminCoachingPage() {
     if (row) for (const key of Object.keys(defaults)) if (row[key] !== undefined) defaults[key] = row[key];
     if (as === 'plans' && row) Object.assign(defaults, { free: row.priceMinor === 0, price: row.priceMinor > 0 ? String(row.priceMinor / 100) : '', durationValue: String(row.durationMonths ?? row.durationDays ?? ''), durationUnit: row.durationDays ? 'days' : 'months' });
     if (!row && as !== 'courses') defaults.sortOrder = rows.reduce((max, r) => Math.max(max, (r.sortOrder ?? 0) + 1), total);
+    setCourseTab('basics');
+    setLessonTab('details');
     setForm(defaults);
   };
   const change = (key, value) => setForm(f => ({ ...f, [key]: value }));
@@ -123,7 +125,10 @@ export function AdminCoachingPage() {
     e.preventDefault(); setError('');
     let payload = { ...form };
     const kind = editorKind, path = kind === 'courses' ? '/admin/coaching/courses' : base;
-    if (kind === 'courses') payload.syllabus = sectionKeys(form.syllabus.filter(s => s.title.trim()));
+    if (kind === 'courses') {
+      if (!form.title?.trim()) { setCourseTab('basics'); setError('Please enter a course title.'); return; }
+      payload.syllabus = sectionKeys(form.syllabus.filter(s => s.title.trim()));
+    }
     if (kind === 'plans') {
       const { free, price, durationValue, durationUnit, ...rest } = form; payload = rest;
       payload.sortOrder = Number(payload.sortOrder);
@@ -135,7 +140,10 @@ export function AdminCoachingPage() {
       if (payload.status === 'active' && (payload.priceMinor ?? editing?.priceMinor) === undefined) { setError('Set a price, or tick “This plan is free”, before putting the plan on sale.'); return; }
       if (payload.status === 'active' && durationValue === '' && !editing?.durationDays && !editing?.durationMonths && !free) { setError('Set how long access lasts before putting the plan on sale.'); return; }
     }
-    if (kind === 'lessons') payload.sortOrder = Number(payload.sortOrder);
+    if (kind === 'lessons') {
+      if (!form.title?.trim()) { setLessonTab('details'); setError('Please enter a lesson title.'); return; }
+      payload.sortOrder = Number(payload.sortOrder);
+    }
     if (editing) payload.expectedRevision = editing.revision;
     setBusy(true);
     try { await authenticatedWrite(path + (editing ? '/' + editing.id : ''), payload, editing ? 'PATCH' : 'POST'); setForm(null); setVersion(v => v + 1); }
@@ -159,7 +167,7 @@ export function AdminCoachingPage() {
     write(async () => { for (const [n, row] of order.entries()) if (row.sortOrder !== n) await authenticatedWrite(base + '/' + row.id, { expectedRevision: row.revision, sortOrder: n }, 'PATCH'); });
   };
 
-  const field = (key, label, type = 'text') => <AdminField className="block" key={key}>{label}<AdminInput aria-label={label} className={css} type={type} value={form[key] ?? ''} onChange={e => change(key, e.target.value)} required={['title', 'name'].includes(key)} /></AdminField>;
+  const field = (key, label, type = 'text') => <AdminField className="block" key={key}>{label}<AdminInput aria-label={label} className={css} type={type} value={form[key] ?? ''} onChange={e => change(key, e.target.value)} required={key === 'name'} /></AdminField>;
   const check = (key, label) => <AdminField className="flex gap-2 items-center"><AdminInput type="checkbox" checked={!!form[key]} onChange={e => change(key, e.target.checked)} />{label}</AdminField>;
   const select = (key, label, options, multiple = false) => {
     const source = choiceKeys[key], loading = choiceLoading[source], failed = choiceErrors[source];
@@ -200,6 +208,19 @@ export function AdminCoachingPage() {
     <AdminPageHeader title={<span className="inline-flex items-center gap-2"><GraduationCap aria-hidden="true" className="w-6 h-6 text-[#FF8A00] shrink-0" /><span>Coaching Management</span></span>}
       description={course ? 'Build the syllabus, add lessons and set the plans students can buy.' : 'Create courses, publish lessons and sell plans. Enrolled students always keep their access period.'}
       actions={creatable && <button disabled={busy} onClick={() => open()} className="admin-btn admin-btn-accent"><Plus aria-hidden="true" size={16} />Add {singular[kind]}</button>} />
+
+    {!course && (
+      <div className="rounded-2xl border border-[#E6E8EC] bg-white px-4 py-3 text-xs text-[#53647c] flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span className="font-bold text-[#0A1D3F] uppercase tracking-wider text-[11px]">How it works:</span>
+        <span><strong className="text-[#0A1D3F]">1.</strong> Add Course &amp; Syllabus</span>
+        <span aria-hidden="true">→</span>
+        <span><strong className="text-[#0A1D3F]">2.</strong> Manage Lessons (Video / PDF)</span>
+        <span aria-hidden="true">→</span>
+        <span><strong className="text-[#0A1D3F]">3.</strong> Manage Plans (Free / Paid)</span>
+        <span aria-hidden="true">→</span>
+        <span><strong className="text-[#0A1D3F]">4.</strong> Publish Course</span>
+      </div>
+    )}
 
     {course && <section className="admin-card p-4 sm:p-5 space-y-4" aria-label="Course workspace">
       <div className="flex flex-wrap items-start gap-4">
@@ -263,7 +284,7 @@ export function AdminCoachingPage() {
           )}
         </td>
         <td><Pill {...courseState(row)} /></td>
-        <td><div className="flex flex-wrap justify-end gap-2 ml-auto max-w-[19rem]">{courseActions(row)}</div></td>
+        <td><div className="flex flex-wrap justify-end gap-1.5 ml-auto">{courseActions(row)}</div></td>
       </tr>)}</tbody></table>}
 
       {kind === 'lessons' && <table className="w-full text-sm"><thead><tr><th className="text-left">Order</th><th className="text-left">Lesson</th><th className="text-left">Section</th><th className="text-left">Content</th><th className="text-left">Status</th><th className="text-right">Actions</th></tr></thead><tbody>{rows.map((row, i) => <tr key={row.id}>
@@ -294,50 +315,81 @@ export function AdminCoachingPage() {
       <div className="overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
         {error && <p role="alert">{error}</p>}{choicesWarning}
         {editorKind === 'courses' && <>
-          <nav className="flex flex-wrap gap-1.5 pb-2 border-b border-[#E6E8EC] text-xs" aria-label="Course editor sections">
-            {[['course-sec-basics', 'Basics'], ['course-sec-class', 'Classification'], ['course-sec-team', 'Team & Books'], ['course-sec-outcomes', 'Outcomes'], ['course-sec-thumb', 'Thumbnail'], ['course-sec-syllabus', 'Syllabus']].map(([href, label]) => (
-              <a key={href} href={'#' + href} className="px-2.5 py-1 rounded-full bg-[#F7F8FA] border border-[#E6E8EC] text-[#0A1D3F] font-medium hover:border-[#FF8A00]">{label}</a>
+          <nav className="flex flex-wrap gap-1.5 pb-3 border-b border-[#E6E8EC] text-xs" aria-label="Course editor sections">
+            {[['basics', '1. Basics'], ['class', '2. Classification'], ['team', '3. Team & Books'], ['outcomes', '4. Outcomes'], ['thumb', '5. Thumbnail'], ['syllabus', '6. Syllabus & Rights']].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setCourseTab(id)}
+                aria-pressed={courseTab === id}
+                className={`px-3 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                  courseTab === id
+                    ? 'bg-[#0A1D3F] text-white shadow-2xs'
+                    : 'bg-[#F7F8FA] border border-[#E6E8EC] text-[#0A1D3F] hover:border-[#FF8A00]'
+                }`}
+              >
+                {label}
+              </button>
             ))}
           </nav>
-          <Section id="course-sec-basics" title="Basics">
+          {courseTab === 'basics' && <Section id="course-sec-basics" title="Basics">
             {field('title', 'Course title')}
             <AdminField className="block" help={choices.category.length ? 'Students browse courses by category. Manage the list in Dropdown settings.' : 'Add course categories in Dropdown settings first.'}>Category<AdminSelect aria-label="Category" className={css} value={form.category || ''} onChange={e => change('category', e.target.value)}><option value="">{choiceLoading.category ? 'Loading...' : 'Select category'}</option>{categories.map(c => <option key={c} value={c}>{c}</option>)}</AdminSelect></AdminField>
             <AdminField className="block">Description<AdminTextarea className={css} rows={4} value={form.description} onChange={e => change('description', e.target.value)} /></AdminField>
-          </Section>
-          <Section id="course-sec-class" title="Classification" hint="Students filter the catalogue by these.">
+          </Section>}
+          {courseTab === 'class' && <Section id="course-sec-class" title="Classification" hint="Students filter the catalogue by these.">
             <div className="grid sm:grid-cols-2 gap-3">{select('languageId', 'Language', choices.language)}{select('boardId', 'Board', choices.board)}{select('classId', 'Educational level', choices.class)}{select('stateId', 'State', choices.state)}</div>
             {select('subjectIds', 'Subjects', choices.subject, true)}
-          </Section>
-          <Section id="course-sec-team" title="Teaching team & books" hint="Hold Ctrl (Cmd on Mac) to choose more than one.">{select('facultyIds', 'Published instructors', choices.faculty, true)}{select('linkedBookIds', 'Linked published books', choices.books, true)}</Section>
-          <Section id="course-sec-outcomes" title="What students get">{lines('whatYouWillLearn', 'Learning outcomes', 'One per line. Shown on the course page.')}{lines('benefits', 'Course benefits', 'One per line.')}</Section>
-          <Section id="course-sec-thumb" title="Thumbnail"><div className="grid sm:grid-cols-[9rem_1fr] gap-3 items-start"><Thumb id={form.thumbnailId} canRead={can('media.read')} alt="Selected course thumbnail" fallbackText="No thumbnail yet" className="w-36 aspect-video rounded-xl border" /><MediaPicker purpose="course_thumbnail" label="Course thumbnail" value={form.thumbnailId} onChange={v => change('thumbnailId', v)} /></div></Section>
-          <Section id="course-sec-syllabus" title="Syllabus sections" hint="Lessons are grouped under these sections, in this order.">
-            {form.syllabus.length > 0 && <ol className="space-y-2">{form.syllabus.map((s, i) => <li key={i} className="flex gap-2 items-end">
-              <AdminField className="flex-1" help="">{'Section ' + (i + 1)}<AdminInput aria-label={'Section title ' + (i + 1)} className={css} value={s.title} maxLength={160} onChange={e => change('syllabus', form.syllabus.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} /></AdminField>
-              <button type="button" aria-label={'Move section ' + (i + 1) + ' up'} disabled={i === 0} className="!px-2" onClick={() => { const next = [...form.syllabus]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; change('syllabus', next); }}><ArrowUp aria-hidden="true" size={14} /></button>
-              <button type="button" aria-label={'Move section ' + (i + 1) + ' down'} disabled={i === form.syllabus.length - 1} className="!px-2" onClick={() => { const next = [...form.syllabus]; [next[i + 1], next[i]] = [next[i], next[i + 1]]; change('syllabus', next); }}><ArrowDown aria-hidden="true" size={14} /></button>
-              <button type="button" className="text-red-700" onClick={() => change('syllabus', form.syllabus.filter((_, j) => j !== i))}>Remove section</button>
-            </li>)}</ol>}
-            <button type="button" className="inline-flex items-center gap-1" onClick={() => change('syllabus', [...form.syllabus, { key: '', title: '', sortOrder: form.syllabus.length }])}><Plus aria-hidden="true" size={14} />Add section</button>
-          </Section>
-          <ContentOwnership confirmed={form.rightsConfirmed} note={form.rightsNote} onChange={fields => setForm(previous => ({ ...previous, ...fields }))} />
+          </Section>}
+          {courseTab === 'team' && <Section id="course-sec-team" title="Teaching team & books" hint="Hold Ctrl (Cmd on Mac) to choose more than one.">{select('facultyIds', 'Published instructors', choices.faculty, true)}{select('linkedBookIds', 'Linked published books', choices.books, true)}</Section>}
+          {courseTab === 'outcomes' && <Section id="course-sec-outcomes" title="What students get">{lines('whatYouWillLearn', 'Learning outcomes', 'One per line. Shown on the course page.')}{lines('benefits', 'Course benefits', 'One per line.')}</Section>}
+          {courseTab === 'thumb' && <Section id="course-sec-thumb" title="Thumbnail"><div className="grid sm:grid-cols-[9rem_1fr] gap-3 items-start"><Thumb id={form.thumbnailId} canRead={can('media.read')} alt="Selected course thumbnail" fallbackText="No thumbnail yet" className="w-36 aspect-video rounded-xl border" /><MediaPicker purpose="course_thumbnail" label="Course thumbnail" value={form.thumbnailId} onChange={v => change('thumbnailId', v)} /></div></Section>}
+          {courseTab === 'syllabus' && <>
+            <Section id="course-sec-syllabus" title="Syllabus sections" hint="Lessons are grouped under these sections, in this order.">
+              {form.syllabus.length > 0 && <ol className="space-y-2">{form.syllabus.map((s, i) => <li key={i} className="flex gap-2 items-end">
+                <AdminField className="flex-1" help="">{'Section ' + (i + 1)}<AdminInput aria-label={'Section title ' + (i + 1)} className={css} value={s.title} maxLength={160} onChange={e => change('syllabus', form.syllabus.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} /></AdminField>
+                <button type="button" aria-label={'Move section ' + (i + 1) + ' up'} disabled={i === 0} className="!px-2" onClick={() => { const next = [...form.syllabus]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; change('syllabus', next); }}><ArrowUp aria-hidden="true" size={14} /></button>
+                <button type="button" aria-label={'Move section ' + (i + 1) + ' down'} disabled={i === form.syllabus.length - 1} className="!px-2" onClick={() => { const next = [...form.syllabus]; [next[i + 1], next[i]] = [next[i], next[i + 1]]; change('syllabus', next); }}><ArrowDown aria-hidden="true" size={14} /></button>
+                <button type="button" className="text-red-700" onClick={() => change('syllabus', form.syllabus.filter((_, j) => j !== i))}>Remove section</button>
+              </li>)}</ol>}
+              <button type="button" className="inline-flex items-center gap-1" onClick={() => change('syllabus', [...form.syllabus, { key: '', title: '', sortOrder: form.syllabus.length }])}><Plus aria-hidden="true" size={14} />Add section</button>
+            </Section>
+            <ContentOwnership confirmed={form.rightsConfirmed} note={form.rightsNote} onChange={fields => setForm(previous => ({ ...previous, ...fields }))} />
+          </>}
         </>}
 
         {editorKind === 'lessons' && <>
-          <Section title="Lesson">
+          <nav className="flex flex-wrap gap-1.5 pb-3 border-b border-[#E6E8EC] text-xs" aria-label="Lesson editor sections">
+            {[['details', '1. Lesson Details'], ['content', '2. Video, PDF & Content']].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setLessonTab(id)}
+                aria-pressed={lessonTab === id}
+                className={`px-3 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                  lessonTab === id
+                    ? 'bg-[#0A1D3F] text-white shadow-2xs'
+                    : 'bg-[#F7F8FA] border border-[#E6E8EC] text-[#0A1D3F] hover:border-[#FF8A00]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          {lessonTab === 'details' && <Section title="Lesson">
             {field('title', 'Lesson title')}
             <AdminField className="block" help={live ? 'Sections marked “not live yet” go live when you publish the course changes.' : ''}>Syllabus section<AdminSelect aria-label="Syllabus section" className={css} value={form.subjectKey} onChange={e => change('subjectKey', e.target.value)}><option value="">Select syllabus section</option>{(detail?.syllabus ?? course.syllabus ?? []).map(s => <option key={s.key} value={s.key}>{s.title}{live && !liveSections.has(s.key) ? ' (not live yet)' : ''}</option>)}</AdminSelect></AdminField>
             {field('description', 'Summary')}
             <AdminField className="block">Status<AdminSelect aria-label="Status" className={css} value={form.status} onChange={e => change('status', e.target.value)}>{['draft', 'published', 'locked'].map(v => <option key={v} value={v}>{lessonStatus[v][0]}</option>)}</AdminSelect></AdminField>
             {check('previewAllowed', 'Free preview: anyone can open this lesson without enrolling')}
-          </Section>
-          <Section title="Content" hint="Add text, a video, a PDF, or any mix. Published lessons need at least one.">
-            <AdminField className="block">Authored lesson content<AdminTextarea className={css} rows={5} value={form.content} onChange={e => change('content', e.target.value)} /></AdminField>
+          </Section>}
+          {lessonTab === 'content' && <Section title="Content" hint="Add text, a video, a PDF, or any mix. Published lessons need at least one.">
             <MediaPicker purpose="lesson_video" label="Lesson video" value={form.videoAssetId} onChange={v => change('videoAssetId', v)} />
             <p className="text-sm text-[#53647c]">MP4 (H.264, optional AAC audio). Videos are checked and virus-scanned before use.</p>
             <MediaPicker purpose="lesson_document" label="Lesson PDF" value={form.documentAssetId} onChange={v => change('documentAssetId', v)} />
+            <AdminField className="block">Authored lesson content<AdminTextarea className={css} rows={5} value={form.content} onChange={e => change('content', e.target.value)} /></AdminField>
             {select('linkedBookIds', 'Linked course books', choices.books.filter(b => (detail?.linkedBookIds ?? course.linkedBookIds ?? []).includes(b.id)), true)}
-          </Section>
+          </Section>}
         </>}
 
         {editorKind === 'plans' && <>

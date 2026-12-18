@@ -184,9 +184,9 @@ export function MediaPicker({ purpose, label, value, onChange }) {
               </button>
             )}
 
-            {!busy && (
+            {!busy && !displayFileName && (
               <span className="text-[11px] text-slate-500 truncate">
-                {displayFileName ? `Active: ${displayFileName}` : `Allowed: ${acceptTypes}`}
+                Allowed: {acceptTypes}
               </span>
             )}
           </div>

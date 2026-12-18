@@ -243,12 +243,8 @@ export const BookCard = ({
             )}
           </div>
 
-          {/* Discount or Free tag */}
-          {isFree ? (
-            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-              FREE
-            </span>
-          ) : book.discount ? (
+          {/* Discount tag for paid books */}
+          {!isFree && book.discount ? (
             <span className="text-[9px] font-bold px-1 py-0.2 rounded bg-[#ECFDF3] text-[#17B26A] shrink-0">
               {book.discount}
             </span>
